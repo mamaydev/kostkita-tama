@@ -114,7 +114,19 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 # Set image-layer ownership for a newly initialized named storage volume.
 # Existing persistent volumes are validated at deployment; runtime does not
 # recursively rewrite ownership or mode bits on stored user files.
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+# The directories are created explicitly because .dockerignore excludes
+# storage/framework/cache/*, so a fresh named volume would otherwise be
+# initialised without the cache/data directory and the runtime would exit.
+RUN mkdir -p \
+        /var/www/html/storage/app/private \
+        /var/www/html/storage/app/public \
+        /var/www/html/storage/framework/cache/data \
+        /var/www/html/storage/framework/cache/locks \
+        /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/logs \
+        /var/www/html/bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
