@@ -84,6 +84,7 @@ case "$*" in
   *' --user www-data --entrypoint sh app -c '*)
     [ "${STORAGE_PREFLIGHT_FAIL:-0}" != 1 ] || { echo 'storage/framework/cache/data is not writable by www-data' >&2; exit 1; } ;;
   *' run --rm --no-deps --entrypoint php app scripts/deploy/verify-production-config.php')
+    printf '%s\n' ' Container kostkita-app-run-fixture Creating ' >&2
     [ "${PRODUCTION_CONFIG_FAIL:-0}" != 1 ] || { echo 'Production configuration preflight failed: APP_DEBUG, DB_URL' >&2; exit 1; }
     echo 'Production configuration verified.' ;;
   *'run --rm --no-deps --entrypoint php app artisan schedule:list --json --no-interaction')

@@ -261,7 +261,13 @@ done
     [[ -z "$storage_preflight" ]] || printf '%s\n' "$storage_preflight" >&2
     exit 1
 fi
-if ! config_preflight=$("${compose[@]}" run --rm --no-deps --entrypoint php app scripts/deploy/verify-production-config.php 2>&1); then
+# Docker Compose writes container lifecycle progress to stderr. Capture stdout
+# separately from that noise so the verified message can be matched exactly,
+# while keeping stderr available as the failure reason.
+config_status=0
+config_output=$("${compose[@]}" run --rm --no-deps --entrypoint php app scripts/deploy/verify-production-config.php 2>&1) || config_status=$?
+config_preflight=$(printf '%s\n' "$config_output" | sed -e '/^ Container /d' -e '/^[[:space:]]*$/d')
+if [[ "$config_status" -ne 0 ]]; then
     if [[ "$config_preflight" == 'Production configuration preflight failed: '* && "$config_preflight" != *$'\n'* ]]; then
         printf '%s\n' "$config_preflight" >&2
     else
@@ -273,7 +279,7 @@ if [[ "$config_preflight" != 'Production configuration verified.' ]]; then
     echo 'Production configuration preflight returned unexpected output; details are suppressed' >&2
     exit 1
 fi
-unset config_preflight
+unset config_preflight config_output
 # Fail closed if pending migrations exist. Production schema changes require a
 # separate compatibility review and authorization; this script never migrates.
 check_no_pending_migrations "${compose[@]}" run --rm --no-deps --entrypoint php app artisan migrate:status --pending=1 || exit 1
