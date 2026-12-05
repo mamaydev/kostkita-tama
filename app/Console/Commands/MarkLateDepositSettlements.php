@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Tenant;
-use App\Support\DepositSettlementService;
+use App\Services\DepositSettlementService;
 use Illuminate\Console\Command;
 
 class MarkLateDepositSettlements extends Command

@@ -6,10 +6,44 @@
 
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
+    import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+    import Banknote from '@lucide/svelte/icons/banknote';
+    import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+    import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
+    import ChartColumn from '@lucide/svelte/icons/chart-column';
+    import CircleDollarSign from '@lucide/svelte/icons/circle-dollar-sign';
+    import DoorOpen from '@lucide/svelte/icons/door-open';
+    import PiggyBank from '@lucide/svelte/icons/piggy-bank';
+    import ReceiptText from '@lucide/svelte/icons/receipt-text';
+    import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+    import Wallet from '@lucide/svelte/icons/wallet';
     import AppHead from '@/components/AppHead.svelte';
+    import EmptyState from '@/components/EmptyState.svelte';
+    import LinkButton from '@/components/LinkButton.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Panel from '@/components/Panel.svelte';
+    import StatCard from '@/components/StatCard.svelte';
+    import StatusBadge from '@/components/StatusBadge.svelte';
+    import {
+        formatDate,
+        formatDateTime,
+        formatLongDate,
+        formatPercent,
+        formatRupiah,
+    } from '@/lib/format';
 
-    type Property = { id: number; name: string; address: string | null; status: 'active' | 'archived' };
-    type Activity = { id: number; action: string; subject_type: string; occurred_at: string };
+    type Property = {
+        id: number;
+        name: string;
+        address: string | null;
+        status: string;
+    };
+    type Activity = {
+        id: number;
+        action: string;
+        subject_type: string;
+        occurred_at: string;
+    };
     type InvoiceReminder = {
         id: number;
         invoice_number: string;
@@ -58,7 +92,13 @@
         tenantName: string;
         asOfDate: string;
         propertyCounts: { active: number; archived: number };
-        occupancy: { occupied: number; capacity: number; available: number; maintenanceBlocked: number; occupancyPercent: number };
+        occupancy: {
+            occupied: number;
+            capacity: number;
+            available: number;
+            maintenanceBlocked: number;
+            occupancyPercent: number;
+        };
         finance: {
             cashIn: number;
             cashOut: number;
@@ -70,7 +110,13 @@
             depositRefunded: number;
             rentRefunded: number;
         };
-        cashFlowTrend: { month: string; label: string; cashIn: number; cashOut: number; netCashFlow: number }[];
+        cashFlowTrend: {
+            month: string;
+            label: string;
+            cashIn: number;
+            cashOut: number;
+            netCashFlow: number;
+        }[];
         invoiceSummary: { amount_rupiah: number; invoice_count: number };
         reminders: {
             dueSoon: InvoiceReminder[];
@@ -83,27 +129,15 @@
         recentActivity: Activity[];
     } = $props();
 
-    const rupiah = new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0,
-    });
-
-    const dateFormat = new Intl.DateTimeFormat('id-ID', {
-        dateStyle: 'medium',
-        timeZone: 'Asia/Jakarta',
-    });
-
-    const formatRupiah = (amount: number) => rupiah.format(amount);
-    const maxTrendCash = $derived(Math.max(1, ...cashFlowTrend.flatMap((month) => [month.cashIn, month.cashOut])));
-    const trendBarWidth = (amount: number) => `${amount === 0 ? 0 : Math.max(1, Math.round((amount / maxTrendCash) * 100))}%`;
-    const formatDate = (value: string) => dateFormat.format(new Date(`${value}T00:00:00+07:00`));
-    const formatDateTime = (value: string) =>
-        new Intl.DateTimeFormat('id-ID', {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-            timeZone: 'Asia/Jakarta',
-        }).format(new Date(value));
+    const firstName = $derived(ownerName.split(' ')[0]);
+    const maxTrend = $derived(
+        Math.max(
+            1,
+            ...cashFlowTrend.flatMap((month) => [month.cashIn, month.cashOut]),
+        ),
+    );
+    const trendHeight = (amount: number) =>
+        `${amount === 0 ? 0 : Math.max(3, Math.round((amount / maxTrend) * 100))}%`;
 
     const activityLabels: Record<string, string> = {
         'owner.registered': 'Akun pemilik dibuat',
@@ -116,7 +150,7 @@
         'booking.confirmed': 'Booking dikonfirmasi',
         'booking.cancelled': 'Booking dibatalkan',
         'booking.checked_in': 'Booking menjadi check-in',
-        'booking.no_show': 'Booking ditandai no-show',
+        'booking.no_show': 'Booking ditandai tidak hadir',
         'tenancy.checked_in': 'Penyewa check-in',
         'tenancy.extended': 'Masa sewa diperpanjang',
         'tenancy.checked_out': 'Penyewa check-out',
@@ -128,218 +162,583 @@
         'maintenance.scheduled': 'Perawatan dijadwalkan',
         'deposit.settlement_approved': 'Settlement deposit disetujui',
     };
+
+    const totalReminders = $derived(
+        reminders.dueSoon.length +
+            reminders.overdue.length +
+            reminders.tenanciesEnding.length +
+            reminders.depositRefundsPastDeadline.length +
+            reminders.lateDepositClaims.length,
+    );
 </script>
 
 <AppHead title="Dasbor Pemilik" />
 
-<main class="space-y-8 p-4 md:p-8">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-2">
-            <p class="text-sm font-medium text-muted-foreground">{tenantName}</p>
-            <h1 class="text-3xl font-semibold tracking-tight">Selamat datang, {ownerName}</h1>
-            <p class="text-sm text-muted-foreground">Ringkasan operasional per {formatDate(asOfDate)}.</p>
-        </div>
-        <Link href="/owner/reports" class="inline-flex rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted">Buka laporan</Link>
-    </header>
+<main class="page-container">
+    <PageHeader
+        eyebrow={tenantName}
+        title={`Selamat datang, ${firstName}`}
+        description={`Ringkasan operasional per ${formatLongDate(asOfDate)}. Semua angka mengikuti data tenant milikmu.`}
+    >
+        <LinkButton href="/owner/payments/create">
+            <Banknote class="size-4" />
+            Catat penerimaan
+        </LinkButton>
+        <LinkButton href="/owner/reports" variant="outline">
+            <ChartColumn class="size-4" />
+            Laporan
+        </LinkButton>
+    </PageHeader>
 
-    <section aria-label="Ringkasan operasional" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <article class="rounded-xl border bg-card p-5 shadow-sm">
-            <p class="text-sm text-muted-foreground">Properti aktif</p>
-            <p class="mt-2 text-3xl font-semibold">{propertyCounts.active}</p>
-            <p class="mt-1 text-xs text-muted-foreground">{propertyCounts.archived} properti diarsipkan</p>
-        </article>
-        <article class="rounded-xl border bg-card p-5 shadow-sm">
-            <p class="text-sm text-muted-foreground">Okupansi kamar</p>
-            <p class="mt-2 text-3xl font-semibold">{occupancy.occupancyPercent}%</p>
-            <p class="mt-1 text-xs text-muted-foreground">{occupancy.occupied} dari {occupancy.capacity} kamar siap disewakan</p>
-        </article>
-        <article class="rounded-xl border bg-card p-5 shadow-sm">
-            <p class="text-sm text-muted-foreground">Kamar kosong</p>
-            <p class="mt-2 text-3xl font-semibold">{occupancy.available}</p>
-            <p class="mt-1 text-xs text-muted-foreground">{occupancy.maintenanceBlocked} kamar sedang diblokir maintenance</p>
-        </article>
-        <article class="rounded-xl border bg-card p-5 shadow-sm">
-            <p class="text-sm text-muted-foreground">Tagihan belum lunas</p>
-            <p class="mt-2 text-xl font-semibold">{formatRupiah(invoiceSummary.amount_rupiah)}</p>
-            <p class="mt-1 text-xs text-muted-foreground">{invoiceSummary.invoice_count} invoice masih bersaldo</p>
-        </article>
+    <section
+        aria-label="Ringkasan operasional"
+        class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+    >
+        <StatCard
+            label="Okupansi kamar"
+            value={formatPercent(occupancy.occupancyPercent)}
+            hint={`${occupancy.occupied} dari ${occupancy.capacity} kamar siap sewa terisi`}
+            icon={DoorOpen}
+            tone="emerald"
+        >
+            <div class="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                    class="h-full rounded-full bg-primary"
+                    style={`width: ${Math.min(100, occupancy.occupancyPercent)}%`}
+                ></div>
+            </div>
+        </StatCard>
+        <StatCard
+            label="Kas masuk bulan ini"
+            value={formatRupiah(finance.cashIn)}
+            hint={`Penerimaan sewa ${formatRupiah(finance.rentReceived)}`}
+            icon={Wallet}
+            tone="sky"
+        />
+        <StatCard
+            label="Kas keluar bulan ini"
+            value={formatRupiah(finance.cashOut)}
+            hint={`Termasuk refund ${formatRupiah(finance.depositRefunded + finance.rentRefunded)}`}
+            icon={CircleDollarSign}
+            tone="rose"
+        />
+        <StatCard
+            label="Tagihan belum lunas"
+            value={formatRupiah(invoiceSummary.amount_rupiah)}
+            hint={`${invoiceSummary.invoice_count} tagihan masih bersaldo`}
+            icon={ReceiptText}
+            tone="amber"
+        />
     </section>
 
-    <section aria-label="Arus kas bulan ini" class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <h2 class="text-xl font-semibold">Arus kas bulan ini</h2>
-                <p class="text-sm text-muted-foreground">Berdasarkan kas aktual sejak {formatDate(asOfDate.slice(0, 7) + '-01')} sampai hari ini.</p>
+    <section class="grid gap-5 xl:grid-cols-3">
+        <Panel
+            class="xl:col-span-2"
+            title="Arus kas enam bulan"
+            description="Kas aktual yang diterima dan dikeluarkan, bukan laba-rugi akuntansi."
+        >
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="size-2.5 rounded-sm bg-primary"></span> Kas masuk
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="size-2.5 rounded-sm bg-rose-400"></span> Kas keluar
+                </span>
+                <span class="ml-auto text-muted-foreground">
+                    Bersih bulan ini:
+                    <span class="font-bold text-foreground"
+                        >{formatRupiah(finance.netCashFlow)}</span
+                    >
+                </span>
             </div>
-            <Link href="/owner/reports/cash-flow" class="text-sm font-medium text-primary underline-offset-4 hover:underline">Lihat laporan kas</Link>
-        </div>
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <article class="rounded-xl border bg-card p-5 shadow-sm">
-                <p class="text-sm text-muted-foreground">Kas masuk</p>
-                <p class="mt-2 text-2xl font-semibold">{formatRupiah(finance.cashIn)}</p>
-                <p class="mt-1 text-xs text-muted-foreground">Termasuk penerimaan deposit sebagai liability</p>
-            </article>
-            <article class="rounded-xl border bg-card p-5 shadow-sm">
-                <p class="text-sm text-muted-foreground">Kas keluar</p>
-                <p class="mt-2 text-2xl font-semibold">{formatRupiah(finance.cashOut)}</p>
-                <p class="mt-1 text-xs text-muted-foreground">Pengeluaran aktual dan refund</p>
-            </article>
-            <article class="rounded-xl border bg-card p-5 shadow-sm">
-                <p class="text-sm text-muted-foreground">Arus Kas Bersih (Net Cash Flow)</p>
-                <p class="mt-2 text-2xl font-semibold">{formatRupiah(finance.netCashFlow)}</p>
-                <p class="mt-1 text-xs text-muted-foreground">Kas masuk dikurangi kas keluar</p>
-            </article>
-        </div>
-        <section aria-label="Tren arus kas enam bulan" class="space-y-4 rounded-xl border bg-card p-5 shadow-sm">
-            <div>
-                <h3 class="font-semibold">Tren arus kas bulanan</h3>
-                <p class="text-sm text-muted-foreground">Enam bulan terakhir sampai {formatDate(asOfDate)}. Deposit tercatat sebagai kas masuk liability.</p>
-            </div>
-            <div class="space-y-4">
+
+            <div class="mt-5 flex h-44 items-end gap-3 sm:gap-5">
                 {#each cashFlowTrend as month (month.month)}
-                    <article class="space-y-2">
-                        <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                            <strong>{month.label}</strong>
-                            <span class="text-muted-foreground">Arus kas bersih {formatRupiah(month.netCashFlow)}</span>
+                    <div class="flex h-full flex-1 flex-col items-center justify-end">
+                        <div class="flex h-full w-full items-end justify-center gap-1">
+                            <div
+                                class="w-1/2 max-w-5 rounded-t-md bg-primary/85 transition-all hover:bg-primary"
+                                style={`height: ${trendHeight(month.cashIn)}`}
+                                title={`Kas masuk ${month.label}: ${formatRupiah(month.cashIn)}`}
+                                role="img"
+                                aria-label={`Kas masuk ${month.label}: ${formatRupiah(month.cashIn)}`}
+                            ></div>
+                            <div
+                                class="w-1/2 max-w-5 rounded-t-md bg-rose-400/80 transition-all hover:bg-rose-400"
+                                style={`height: ${trendHeight(month.cashOut)}`}
+                                title={`Kas keluar ${month.label}: ${formatRupiah(month.cashOut)}`}
+                                role="img"
+                                aria-label={`Kas keluar ${month.label}: ${formatRupiah(month.cashOut)}`}
+                            ></div>
                         </div>
-                        <div class="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 text-xs">
-                            <span>Masuk</span>
-                            <div class="h-2 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Kas masuk ${month.label}: ${formatRupiah(month.cashIn)}`}>
-                                <div class="h-full rounded-full bg-emerald-600" style={`width: ${trendBarWidth(month.cashIn)}`}></div>
-                            </div>
-                            <span class="text-right tabular-nums">{formatRupiah(month.cashIn)}</span>
-                            <span>Keluar</span>
-                            <div class="h-2 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Kas keluar ${month.label}: ${formatRupiah(month.cashOut)}`}>
-                                <div class="h-full rounded-full bg-rose-500" style={`width: ${trendBarWidth(month.cashOut)}`}></div>
-                            </div>
-                            <span class="text-right tabular-nums">{formatRupiah(month.cashOut)}</span>
-                        </div>
-                    </article>
+                        <span
+                            class="mt-2 text-[0.6875rem] font-semibold text-muted-foreground uppercase"
+                            >{month.label}</span
+                        >
+                    </div>
                 {/each}
             </div>
-        </section>
-        <div class="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <p class="text-sm">Penerimaan sewa <strong class="block">{formatRupiah(finance.rentReceived)}</strong></p>
-            <p class="text-sm">Deposit diterima <strong class="block">{formatRupiah(finance.depositReceived)}</strong></p>
-            <p class="text-sm">Maintenance dibayar <strong class="block">{formatRupiah(finance.maintenancePaid)}</strong></p>
-            <p class="text-sm">Biaya operasional <strong class="block">{formatRupiah(finance.operationalPaid)}</strong></p>
-            <p class="text-sm">Refund deposit <strong class="block">{formatRupiah(finance.depositRefunded)}</strong></p>
-            <p class="text-sm">Refund sewa <strong class="block">{formatRupiah(finance.rentRefunded)}</strong></p>
+
+            <dl
+                class="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border/60 pt-4 text-xs sm:grid-cols-3"
+            >
+                <div>
+                    <dt class="text-muted-foreground">Penerimaan sewa</dt>
+                    <dd class="mt-0.5 font-bold tabular-nums">
+                        {formatRupiah(finance.rentReceived)}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-muted-foreground">Deposit diterima</dt>
+                    <dd class="mt-0.5 font-bold tabular-nums">
+                        {formatRupiah(finance.depositReceived)}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-muted-foreground">Maintenance dibayar</dt>
+                    <dd class="mt-0.5 font-bold tabular-nums">
+                        {formatRupiah(finance.maintenancePaid)}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-muted-foreground">Biaya operasional</dt>
+                    <dd class="mt-0.5 font-bold tabular-nums">
+                        {formatRupiah(finance.operationalPaid)}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-muted-foreground">Refund deposit</dt>
+                    <dd class="mt-0.5 font-bold tabular-nums">
+                        {formatRupiah(finance.depositRefunded)}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-muted-foreground">Refund sewa</dt>
+                    <dd class="mt-0.5 font-bold tabular-nums">
+                        {formatRupiah(finance.rentRefunded)}
+                    </dd>
+                </div>
+            </dl>
+        </Panel>
+
+        <div class="space-y-5">
+            <Panel title="Kesehatan hunian">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="relative flex size-24 shrink-0 items-center justify-center rounded-full"
+                        style={`background: conic-gradient(var(--primary) ${Math.min(100, occupancy.occupancyPercent) * 3.6}deg, var(--muted) 0deg)`}
+                    >
+                        <div
+                            class="flex size-[4.5rem] flex-col items-center justify-center rounded-full bg-card"
+                        >
+                            <span class="text-xl font-extrabold"
+                                >{formatPercent(
+                                    occupancy.occupancyPercent,
+                                )}</span
+                            >
+                            <span class="text-[0.625rem] text-muted-foreground"
+                                >terisi</span
+                            >
+                        </div>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <p class="flex items-center gap-2">
+                            <span class="size-2 rounded-full bg-primary"></span>
+                            <span class="text-muted-foreground">Terisi</span>
+                            <span class="ml-auto font-bold"
+                                >{occupancy.occupied}</span
+                            >
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <span class="size-2 rounded-full bg-border"></span>
+                            <span class="text-muted-foreground">Tersedia</span>
+                            <span class="ml-auto font-bold"
+                                >{occupancy.available}</span
+                            >
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <span class="size-2 rounded-full bg-amber-400"
+                            ></span>
+                            <span class="text-muted-foreground"
+                                >Maintenance</span
+                            >
+                            <span class="ml-auto font-bold"
+                                >{occupancy.maintenanceBlocked}</span
+                            >
+                        </p>
+                    </div>
+                </div>
+                <div
+                    class="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs"
+                >
+                    <span class="text-muted-foreground"
+                        >{propertyCounts.active} properti aktif</span
+                    >
+                    <Link
+                        href="/owner/availability"
+                        class="font-semibold text-primary hover:underline"
+                        >Cek ketersediaan</Link
+                    >
+                </div>
+            </Panel>
+
+            <Panel title="Aksi cepat" description="Pekerjaan yang paling sering.">
+                <div class="grid grid-cols-2 gap-2">
+                    <Link
+                        href="/owner/bookings/create"
+                        class="flex flex-col gap-2 rounded-xl border bg-muted/25 p-3 text-xs font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5"
+                    >
+                        <CalendarPlus class="size-4 text-primary" />
+                        Booking baru
+                    </Link>
+                    <Link
+                        href="/owner/direct-check-ins/create"
+                        class="flex flex-col gap-2 rounded-xl border bg-muted/25 p-3 text-xs font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5"
+                    >
+                        <DoorOpen class="size-4 text-primary" />
+                        Check-in
+                    </Link>
+                    <Link
+                        href="/owner/payments/create"
+                        class="flex flex-col gap-2 rounded-xl border bg-muted/25 p-3 text-xs font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5"
+                    >
+                        <Wallet class="size-4 text-primary" />
+                        Pembayaran
+                    </Link>
+                    <Link
+                        href="/owner/maintenance"
+                        class="flex flex-col gap-2 rounded-xl border bg-muted/25 p-3 text-xs font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5"
+                    >
+                        <TriangleAlert class="size-4 text-primary" />
+                        Maintenance
+                    </Link>
+                </div>
+            </Panel>
         </div>
-        <p class="text-xs text-muted-foreground">Arus kas bersih adalah laporan kas operasional, bukan laporan laba-rugi akuntansi.</p>
     </section>
 
-    <section aria-label="Pengingat" class="space-y-5">
-        <div>
-            <h2 class="text-xl font-semibold">Perlu ditindaklanjuti</h2>
-            <p class="text-sm text-muted-foreground">Pengingat ini hanya tampil untuk pemilik dan tidak mengirim pesan kepada penyewa.</p>
-        </div>
-        <div class="grid gap-5 xl:grid-cols-2">
-            <section class="rounded-xl border bg-card p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-3"><h3 class="font-semibold">Jatuh tempo dalam 7 hari</h3><span class="rounded-full border px-2.5 py-1 text-xs">{reminders.dueSoon.length}</span></div>
-                {#if reminders.dueSoon.length === 0}<p class="mt-3 text-sm text-muted-foreground">Tidak ada tagihan yang segera jatuh tempo.</p>{:else}<div class="mt-2 divide-y">
-                {#each reminders.dueSoon as invoice (invoice.id)}
-                    <Link href={invoice.href} class="flex items-start justify-between gap-4 py-3 text-sm hover:text-primary">
-                        <span><strong class="block">{invoice.resident_name} · {invoice.room_code}</strong><span class="text-muted-foreground">{invoice.property_name} · {invoice.invoice_number} · jatuh tempo {formatDate(invoice.due_date)}</span></span>
-                        <strong class="shrink-0">{formatRupiah(invoice.balance_rupiah)}</strong>
-                    </Link>
-                {/each}
-                </div>{/if}
-            </section>
-
-            <section class="rounded-xl border bg-card p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-3"><h3 class="font-semibold">Tagihan terlambat</h3><span class="rounded-full border px-2.5 py-1 text-xs">{reminders.overdue.length}</span></div>
-                {#if reminders.overdue.length === 0}<p class="mt-3 text-sm text-muted-foreground">Tidak ada tagihan yang terlambat.</p>{:else}<div class="mt-2 divide-y">
-                {#each reminders.overdue as invoice (invoice.id)}
-                    <Link href={invoice.href} class="flex items-start justify-between gap-4 py-3 text-sm hover:text-primary">
-                        <span><strong class="block">{invoice.resident_name} · {invoice.room_code}</strong><span class="text-muted-foreground">{invoice.property_name} · {invoice.invoice_number} · sejak {formatDate(invoice.due_date)}</span></span>
-                        <strong class="shrink-0">{formatRupiah(invoice.balance_rupiah)}</strong>
-                    </Link>
-                {/each}
-                </div>{/if}
-            </section>
-
-            <section class="rounded-xl border bg-card p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-3"><h3 class="font-semibold">Masa sewa berakhir dalam 30 hari</h3><span class="rounded-full border px-2.5 py-1 text-xs">{reminders.tenanciesEnding.length}</span></div>
-                {#if reminders.tenanciesEnding.length === 0}<p class="mt-3 text-sm text-muted-foreground">Tidak ada masa sewa yang perlu diperiksa.</p>{:else}<div class="mt-2 divide-y">
-                {#each reminders.tenanciesEnding as tenancy (tenancy.id)}
-                    <Link href={tenancy.href} class="flex items-start justify-between gap-4 py-3 text-sm hover:text-primary">
-                        <span><strong class="block">{tenancy.resident_name} · {tenancy.room_code}</strong><span class="text-muted-foreground">{tenancy.property_name} · akhir sewa {formatDate(tenancy.planned_last_day)}</span></span>
-                        <span class="shrink-0 text-muted-foreground">{tenancy.days_remaining < 0 ? `Lewat ${Math.abs(tenancy.days_remaining)} hari` : `${tenancy.days_remaining} hari lagi`}</span>
-                    </Link>
-                {/each}
-                </div>{/if}
-            </section>
-
-            <section class="rounded-xl border bg-card p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-3"><h3 class="font-semibold">Refund deposit melewati batas hari ke-7</h3><span class="rounded-full border px-2.5 py-1 text-xs">{reminders.depositRefundsPastDeadline.length}</span></div>
-                {#if reminders.depositRefundsPastDeadline.length === 0}<p class="mt-3 text-sm text-muted-foreground">Tidak ada refund deposit yang tertunda melewati batas.</p>{:else}<div class="mt-2 divide-y">
-                {#each reminders.depositRefundsPastDeadline as refund (`refund-${refund.settlement_id}-${refund.deposit_account_id}`)}
-                    <Link href={refund.href} class="flex items-start justify-between gap-4 py-3 text-sm hover:text-primary">
-                        <span><strong class="block">{refund.resident_name} · {refund.room_code}</strong><span class="text-muted-foreground">{refund.property_name} · batas {formatDate(refund.deadline)} · lewat {refund.late_days} hari</span></span>
-                        <strong class="shrink-0">{formatRupiah(refund.balance_rupiah)}</strong>
-                    </Link>
-                {/each}
-                </div>{/if}
-            </section>
-
-            <section class="rounded-xl border bg-card p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-3"><h3 class="font-semibold">Klaim deposit melewati batas hari ke-30</h3><span class="rounded-full border px-2.5 py-1 text-xs">{reminders.lateDepositClaims.length}</span></div>
-                {#if reminders.lateDepositClaims.length === 0}<p class="mt-3 text-sm text-muted-foreground">Tidak ada klaim deposit yang perlu difinalkan.</p>{:else}<div class="mt-2 divide-y">
-                {#each reminders.lateDepositClaims as claim (`claim-${claim.settlement_id}`)}
-                    <Link href={claim.href} class="flex items-start justify-between gap-4 py-3 text-sm hover:text-primary">
-                        <span><strong class="block">{claim.resident_name} · {claim.room_code}</strong><span class="text-muted-foreground">{claim.property_name} · batas {formatDate(claim.deadline)} · lewat {claim.late_days} hari</span></span>
-                        <strong class="shrink-0">{formatRupiah(claim.balance_rupiah)}</strong>
-                    </Link>
-                {/each}
-                </div>{/if}
-            </section>
-        </div>
-    </section>
-
-    <section class="rounded-xl border bg-card p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+    <section class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
             <div>
-                <h2 class="text-lg font-semibold">Properti terbaru</h2>
-                <p class="text-sm text-muted-foreground">Data yang tampil hanya milik akunmu.</p>
+                <h2 class="text-lg font-extrabold tracking-tight">
+                    Perlu ditindaklanjuti
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    Pengingat hanya tampil di dasbor pemilik; aplikasi tidak
+                    mengirim pesan ke penyewa.
+                </p>
             </div>
-            <Link href="/owner/properties" class="text-sm font-medium text-primary underline-offset-4 hover:underline">Lihat semua</Link>
+            <span
+                class="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground"
+                >{totalReminders} item</span
+            >
         </div>
 
-        {#if recentProperties.length === 0}
-            <div class="mt-5 rounded-lg border border-dashed p-6 text-center">
-                <p class="font-medium">Belum ada properti</p>
-                <p class="mt-1 text-sm text-muted-foreground">Tambahkan properti pertama untuk mulai menyiapkan data kost.</p>
-                <Link href="/owner/properties/create" class="mt-4 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Tambah properti</Link>
-            </div>
-        {:else}
-            <ul class="mt-5 divide-y">
-                {#each recentProperties as property (property.id)}
-                    <li class="flex flex-wrap items-center justify-between gap-3 py-3">
-                        <div>
-                            <Link href={`/owner/properties/${property.id}`} class="font-medium underline-offset-4 hover:underline">{property.name}</Link>
-                            <p class="text-sm text-muted-foreground">{property.address || 'Alamat belum diisi'}</p>
-                        </div>
-                        <span class="rounded-full border px-2.5 py-1 text-xs">{property.status === 'active' ? 'Aktif' : 'Diarsipkan'}</span>
-                    </li>
-                {/each}
-            </ul>
-        {/if}
+        <div class="grid gap-5 xl:grid-cols-2">
+            <Panel
+                title="Jatuh tempo dalam 7 hari"
+                description={`${reminders.dueSoon.length} tagihan`}
+                flush
+            >
+                {#if reminders.dueSoon.length === 0}
+                    <EmptyState
+                        icon={ReceiptText}
+                        title="Tidak ada tagihan mendesak"
+                        description="Tagihan yang jatuh tempo dalam sepekan akan muncul di sini."
+                    />
+                {:else}
+                    <ul class="divide-y divide-border/60">
+                        {#each reminders.dueSoon as invoice (invoice.id)}
+                            <li>
+                                <Link
+                                    href={invoice.href}
+                                    class="flex items-start justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold">
+                                            {invoice.resident_name} ·
+                                            {invoice.room_code}
+                                        </p>
+                                        <p
+                                            class="mt-0.5 text-xs text-muted-foreground"
+                                        >
+                                            {invoice.property_name} ·
+                                            {invoice.invoice_number} · jatuh
+                                            tempo {formatDate(invoice.due_date)}
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="shrink-0 text-sm font-bold tabular-nums"
+                                        >{formatRupiah(
+                                            invoice.balance_rupiah,
+                                        )}</span
+                                    >
+                                </Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </Panel>
+
+            <Panel
+                title="Tagihan terlambat"
+                description={`${reminders.overdue.length} tagihan`}
+                flush
+            >
+                {#if reminders.overdue.length === 0}
+                    <EmptyState
+                        icon={ReceiptText}
+                        title="Tidak ada tagihan terlambat"
+                        description="Semua tagihan yang beredar masih dalam tenggat."
+                    />
+                {:else}
+                    <ul class="divide-y divide-border/60">
+                        {#each reminders.overdue as invoice (invoice.id)}
+                            <li>
+                                <Link
+                                    href={invoice.href}
+                                    class="flex items-start justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold">
+                                            {invoice.resident_name} ·
+                                            {invoice.room_code}
+                                        </p>
+                                        <p
+                                            class="mt-0.5 text-xs text-muted-foreground"
+                                        >
+                                            {invoice.property_name} · sejak
+                                            {formatDate(invoice.due_date)}
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="shrink-0 text-sm font-bold tabular-nums text-rose-600 dark:text-rose-400"
+                                        >{formatRupiah(
+                                            invoice.balance_rupiah,
+                                        )}</span
+                                    >
+                                </Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </Panel>
+
+            <Panel
+                title="Masa sewa berakhir dalam 30 hari"
+                description={`${reminders.tenanciesEnding.length} masa sewa`}
+                flush
+            >
+                {#if reminders.tenanciesEnding.length === 0}
+                    <EmptyState
+                        icon={CalendarClock}
+                        title="Tidak ada masa sewa berakhir"
+                        description="Masa sewa yang mendekati akhir akan muncul di sini."
+                    />
+                {:else}
+                    <ul class="divide-y divide-border/60">
+                        {#each reminders.tenanciesEnding as tenancy (tenancy.id)}
+                            <li>
+                                <Link
+                                    href={tenancy.href}
+                                    class="flex items-start justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold">
+                                            {tenancy.resident_name} ·
+                                            {tenancy.room_code}
+                                        </p>
+                                        <p
+                                            class="mt-0.5 text-xs text-muted-foreground"
+                                        >
+                                            {tenancy.property_name} · akhir sewa
+                                            {formatDate(
+                                                tenancy.planned_last_day,
+                                            )}
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="shrink-0 text-xs font-semibold {tenancy.days_remaining <
+                                        0
+                                            ? 'text-rose-600 dark:text-rose-400'
+                                            : 'text-muted-foreground'}"
+                                    >
+                                        {tenancy.days_remaining < 0
+                                            ? `Lewat ${Math.abs(tenancy.days_remaining)} hari`
+                                            : `${tenancy.days_remaining} hari lagi`}
+                                    </span>
+                                </Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </Panel>
+
+            <Panel
+                title="Refund deposit melewati batas"
+                description={`${reminders.depositRefundsPastDeadline.length} akun`}
+                flush
+            >
+                {#if reminders.depositRefundsPastDeadline.length === 0}
+                    <EmptyState
+                        icon={PiggyBank}
+                        title="Tidak ada refund tertunda"
+                        description="Refund yang melewati batas hari ke-7 akan muncul di sini."
+                    />
+                {:else}
+                    <ul class="divide-y divide-border/60">
+                        {#each reminders.depositRefundsPastDeadline as refund (`refund-${refund.settlement_id}-${refund.deposit_account_id}`)}
+                            <li>
+                                <Link
+                                    href={refund.href}
+                                    class="flex items-start justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold">
+                                            {refund.resident_name} ·
+                                            {refund.room_code}
+                                        </p>
+                                        <p
+                                            class="mt-0.5 text-xs text-muted-foreground"
+                                        >
+                                            {refund.property_name} · batas
+                                            {formatDate(refund.deadline)} ·
+                                            lewat {refund.late_days} hari
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="shrink-0 text-sm font-bold tabular-nums"
+                                        >{formatRupiah(
+                                            refund.balance_rupiah,
+                                        )}</span
+                                    >
+                                </Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </Panel>
+
+            {#if reminders.lateDepositClaims.length > 0}
+                <Panel
+                    title="Klaim deposit melewati batas"
+                    description={`${reminders.lateDepositClaims.length} klaim`}
+                    flush
+                >
+                    <ul class="divide-y divide-border/60">
+                        {#each reminders.lateDepositClaims as claim (`claim-${claim.settlement_id}`)}
+                            <li>
+                                <Link
+                                    href={claim.href}
+                                    class="flex items-start justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold">
+                                            {claim.resident_name} ·
+                                            {claim.room_code}
+                                        </p>
+                                        <p
+                                            class="mt-0.5 text-xs text-muted-foreground"
+                                        >
+                                            {claim.property_name} · batas
+                                            {formatDate(claim.deadline)} ·
+                                            lewat {claim.late_days} hari
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="shrink-0 text-sm font-bold tabular-nums"
+                                        >{formatRupiah(
+                                            claim.balance_rupiah,
+                                        )}</span
+                                    >
+                                </Link>
+                            </li>
+                        {/each}
+                    </ul>
+                </Panel>
+            {/if}
+        </div>
     </section>
 
-    <section class="rounded-xl border bg-card p-5 shadow-sm">
-        <h2 class="text-lg font-semibold">Aktivitas terbaru</h2>
-        {#if recentActivity.length === 0}
-            <p class="mt-3 text-sm text-muted-foreground">Perubahan yang tercatat akan muncul di sini.</p>
-        {:else}
-            <ul class="mt-3 divide-y">
-                {#each recentActivity as activity (activity.id)}
-                    <li class="flex flex-wrap justify-between gap-3 py-3 text-sm">
-                        <span>{activityLabels[activity.action] ?? 'Aktivitas tercatat'}</span>
-                        <time class="text-muted-foreground">{formatDateTime(activity.occurred_at)}</time>
-                    </li>
-                {/each}
-            </ul>
-        {/if}
+    <section class="grid gap-5 xl:grid-cols-2">
+        <Panel
+            title="Properti terbaru"
+            description="Data yang tampil hanya milik akunmu."
+            href="/owner/properties"
+            flush
+        >
+            {#if recentProperties.length === 0}
+                <EmptyState
+                    icon={DoorOpen}
+                    title="Belum ada properti"
+                    description="Tambahkan properti pertama untuk mulai menyiapkan data kost."
+                >
+                    <LinkButton href="/owner/properties/create" size="sm">
+                        Tambah properti
+                    </LinkButton>
+                </EmptyState>
+            {:else}
+                <ul class="divide-y divide-border/60">
+                    {#each recentProperties as property (property.id)}
+                        <li>
+                            <Link
+                                href={`/owner/properties/${property.id}`}
+                                class="flex items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                            >
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold">
+                                        {property.name}
+                                    </p>
+                                    <p
+                                        class="mt-0.5 truncate text-xs text-muted-foreground"
+                                    >
+                                        {property.address ?? 'Alamat belum diisi'}
+                                    </p>
+                                </div>
+                                <div class="flex shrink-0 items-center gap-2">
+                                    <StatusBadge status={property.status} />
+                                    <ArrowUpRight
+                                        class="size-4 text-muted-foreground"
+                                    />
+                                </div>
+                            </Link>
+                        </li>
+                    {/each}
+                </ul>
+            {/if}
+        </Panel>
+
+        <Panel
+            title="Aktivitas terbaru"
+            description="Perubahan yang tercatat pada tenant ini."
+            flush
+        >
+            {#if recentActivity.length === 0}
+                <EmptyState
+                    icon={CalendarClock}
+                    title="Belum ada aktivitas"
+                    description="Perubahan data akan tercatat dan tampil di sini."
+                />
+            {:else}
+                <ol class="divide-y divide-border/60">
+                    {#each recentActivity as activity (activity.id)}
+                        <li class="flex gap-3 px-5 py-3.5">
+                            <span
+                                class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"
+                            ></span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium">
+                                    {activityLabels[activity.action] ??
+                                        'Aktivitas tercatat'}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    {formatDateTime(activity.occurred_at)}
+                                </p>
+                            </div>
+                        </li>
+                    {/each}
+                </ol>
+            {/if}
+        </Panel>
     </section>
 </main>

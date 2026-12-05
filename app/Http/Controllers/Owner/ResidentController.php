@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
 use App\Models\Resident;
-use App\Support\AuditLogger;
-use App\Support\TenantContext;
+use App\Services\AuditLogger;
+use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

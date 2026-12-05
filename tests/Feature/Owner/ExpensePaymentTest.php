@@ -6,7 +6,7 @@ use App\Models\CashTransaction;
 use App\Models\Expense;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Support\ExpensePaymentService;
+use App\Services\ExpensePaymentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;

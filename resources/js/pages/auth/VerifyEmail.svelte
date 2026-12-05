@@ -1,8 +1,8 @@
 <script module lang="ts">
     export const layout = {
-        title: 'Email verification',
+        title: 'Verifikasi email',
         description:
-            'Please verify your email address by clicking on the link we just emailed to you.',
+            'Klik tautan verifikasi yang baru kami kirim ke email Anda untuk mengaktifkan akses.',
     };
 </script>
 
@@ -22,24 +22,32 @@
     } = $props();
 </script>
 
-<AppHead title="Email verification" />
+<AppHead title="Verifikasi email" />
 
 {#if status === 'verification-link-sent'}
-    <div class="mb-4 text-center text-sm font-medium text-green-600">
-        A new verification link has been sent to the email address you provided
-        during registration.
+    <div
+        class="mb-5 rounded-lg border border-emerald-600/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300"
+        role="status"
+    >
+        Tautan verifikasi baru telah dikirim ke alamat email yang Anda
+        gunakan saat mendaftar.
     </div>
 {/if}
 
-<Form {...send.form()} class="space-y-6 text-center">
+<Form {...send.form()} class="space-y-5 text-center">
     {#snippet children({ processing })}
-        <Button type="submit" disabled={processing} variant="secondary">
+        <Button
+            type="submit"
+            disabled={processing}
+            variant="secondary"
+            class="w-full"
+        >
             {#if processing}<Spinner />{/if}
-            Resend verification email
+            Kirim ulang email verifikasi
         </Button>
 
         <TextLink href={logout()} as="button" class="mx-auto block text-sm">
-            Log out
+            Keluar
         </TextLink>
     {/snippet}
 </Form>

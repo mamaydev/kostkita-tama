@@ -1,31 +1,239 @@
 <script module lang="ts">
-    export const layout = { breadcrumbs: [{ title: 'Masa sewa', href: '/owner/tenancies' }] };
+    export const layout = {
+        breadcrumbs: [{ title: 'Masa sewa', href: '/owner/tenancies' }],
+    };
 </script>
 
 <script lang="ts">
     import { Form, Link } from '@inertiajs/svelte';
+    import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+    import DoorOpen from '@lucide/svelte/icons/door-open';
     import AppHead from '@/components/AppHead.svelte';
+    import EmptyState from '@/components/EmptyState.svelte';
+    import LinkButton from '@/components/LinkButton.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Pagination from '@/components/Pagination.svelte';
+    import Panel from '@/components/Panel.svelte';
+    import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
+    import { formatDate, formatRupiah } from '@/lib/format';
 
-    type Tenancy = { id: number; status: string; planned_start_date: string; planned_end_exclusive: string; agreed_monthly_rent_rupiah: number; property: { id: number; name: string }; room: { id: number; code: string }; resident: { id: number; full_name: string; whatsapp_number: string } };
-    type PaginationLink = { url: string | null; label: string; active: boolean };
-    let { tenancies, filters }: { tenancies: { data: Tenancy[]; links: PaginationLink[]; from: number | null; to: number | null; total: number }; filters: { status: string; property_id: string; room_id: string } } = $props();
+    type Tenancy = {
+        id: number;
+        status: string;
+        planned_start_date: string;
+        planned_end_exclusive: string;
+        agreed_monthly_rent_rupiah: number;
+        property: { id: number; name: string };
+        room: { id: number; code: string };
+        resident: { id: number; full_name: string; whatsapp_number: string };
+    };
 
-    const labels: Record<string, string> = { scheduled: 'Terjadwal', active: 'Aktif', completed: 'Selesai', terminated: 'Dihentikan' };
-    const rupiah = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
+    let {
+        tenancies,
+        properties,
+        filters,
+    }: {
+        tenancies: {
+            data: Tenancy[];
+            links: { url: string | null; label: string; active: boolean }[];
+            from: number | null;
+            to: number | null;
+            total: number;
+        };
+        properties: { id: number; name: string }[];
+        filters: { status: string; property_id: string; room_id: string };
+    } = $props();
+
+    const hasFilters = $derived(
+        Boolean(filters.status || filters.property_id || filters.room_id),
+    );
 </script>
 
-<AppHead title="Masa sewa" />
-<main class="space-y-6 p-4 md:p-8">
-    <header class="flex flex-wrap items-end justify-between gap-4"><div class="space-y-2"><p class="text-sm font-medium text-muted-foreground">Manajemen</p><h1 class="text-3xl font-semibold tracking-tight">Masa sewa</h1><p class="text-sm text-muted-foreground">Riwayat masa sewa dipertahankan setelah check-out.</p></div><Link href="/owner/direct-check-ins/create" class="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Check-in langsung</Link></header>
-    <Form action="/owner/tenancies" method="get" class="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto] lg:items-end">
-        {#snippet children({ processing })}<div class="space-y-1"><label for="status" class="text-sm font-medium">Status</label><select id="status" name="status" value={filters.status} class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Semua status</option><option value="scheduled">Terjadwal</option><option value="active">Aktif</option><option value="completed">Selesai</option><option value="terminated">Dihentikan</option></select></div><div class="space-y-1"><label for="property_id" class="text-sm font-medium">ID properti</label><Input id="property_id" name="property_id" type="number" min="1" value={filters.property_id} /></div><div class="space-y-1"><label for="room_id" class="text-sm font-medium">ID kamar</label><Input id="room_id" name="room_id" type="number" min="1" value={filters.room_id} /></div><Button type="submit" disabled={processing}>Terapkan filter</Button>{/snippet}
+<AppHead title="Masa Sewa" />
+
+<main class="page-container">
+    <PageHeader
+        eyebrow="Operasional"
+        title="Masa sewa"
+        description="Riwayat masa sewa dipertahankan setelah check-out. Status dan tagihan mengikuti aturan backend."
+    >
+        <LinkButton href="/owner/direct-check-ins/create">
+            <DoorOpen class="size-4" />
+            Check-in langsung
+        </LinkButton>
+    </PageHeader>
+
+    <Form
+        action="/owner/tenancies"
+        method="get"
+        class="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_10rem_auto_auto] lg:items-end"
+    >
+        {#snippet children({ processing })}
+            <div class="space-y-1.5">
+                <label for="status" class="field-label">Status</label>
+                <select id="status" name="status" value={filters.status}>
+                    <option value="">Semua status</option>
+                    <option value="scheduled">Terjadwal</option>
+                    <option value="active">Aktif</option>
+                    <option value="completed">Selesai</option>
+                    <option value="terminated">Dihentikan</option>
+                </select>
+            </div>
+            <div class="space-y-1.5">
+                <label for="property_id" class="field-label">Properti</label>
+                <select
+                    id="property_id"
+                    name="property_id"
+                    value={filters.property_id}
+                >
+                    <option value="">Semua properti</option>
+                    {#each properties as property (property.id)}
+                        <option value={property.id}>{property.name}</option>
+                    {/each}
+                </select>
+            </div>
+            <div class="space-y-1.5">
+                <label for="room_id" class="field-label">ID kamar</label>
+                <Input
+                    id="room_id"
+                    name="room_id"
+                    type="number"
+                    min="1"
+                    value={filters.room_id}
+                    placeholder="Semua"
+                />
+            </div>
+            <Button type="submit" disabled={processing}>Terapkan</Button>
+            {#if hasFilters}
+                <Link
+                    href="/owner/tenancies"
+                    class="inline-flex h-10 items-center justify-center rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >Reset</Link
+                >
+            {/if}
+        {/snippet}
     </Form>
-    <section class="overflow-hidden rounded-xl border bg-card shadow-sm" aria-label="Daftar masa sewa">
-        {#if tenancies.data.length === 0}<div class="p-10 text-center"><h2 class="font-medium">Belum ada masa sewa</h2><p class="mt-1 text-sm text-muted-foreground">Buat booking atau catat check-in langsung.</p><Link href="/owner/direct-check-ins/create" class="mt-4 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Check-in langsung</Link></div>{:else}
-            <div class="overflow-x-auto"><table class="w-full min-w-[54rem] text-left text-sm"><thead class="border-b bg-muted/40 text-muted-foreground"><tr><th class="px-5 py-3 font-medium">Penyewa</th><th class="px-5 py-3 font-medium">Properti / kamar</th><th class="px-5 py-3 font-medium">Periode rencana</th><th class="px-5 py-3 font-medium">Tarif bulanan</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3 text-right font-medium">Aksi</th></tr></thead><tbody class="divide-y">{#each tenancies.data as tenancy (tenancy.id)}<tr><td class="px-5 py-4"><Link href={`/owner/residents/${tenancy.resident.id}`} class="font-medium underline-offset-4 hover:underline">{tenancy.resident.full_name}</Link><p class="mt-1 text-xs text-muted-foreground">{tenancy.resident.whatsapp_number}</p></td><td class="px-5 py-4"><p>{tenancy.property.name}</p><p class="text-xs text-muted-foreground">Kamar {tenancy.room.code}</p></td><td class="px-5 py-4">{tenancy.planned_start_date}<span class="text-muted-foreground"> – </span>{tenancy.planned_end_exclusive}</td><td class="px-5 py-4">{rupiah(tenancy.agreed_monthly_rent_rupiah)}</td><td class="px-5 py-4"><span class="rounded-full border px-2.5 py-1 text-xs">{labels[tenancy.status] ?? tenancy.status}</span></td><td class="px-5 py-4 text-right"><Link href={`/owner/tenancies/${tenancy.id}`} class="text-primary underline-offset-4 hover:underline">Detail</Link></td></tr>{/each}</tbody></table></div>
-            <footer class="flex flex-wrap items-center justify-between gap-4 border-t px-5 py-4 text-sm"><p class="text-muted-foreground">Menampilkan {tenancies.from ?? 0}–{tenancies.to ?? 0} dari {tenancies.total} masa sewa</p><nav aria-label="Navigasi halaman" class="flex flex-wrap gap-1">{#each tenancies.links as link, index (index)}{#if link.url}<Link href={link.url} class={`rounded border px-3 py-1.5 ${link.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{link.label}</Link>{:else}<span class="rounded border px-3 py-1.5 text-muted-foreground">{link.label}</span>{/if}{/each}</nav></footer>
+
+    <Panel flush>
+        <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-5 py-4"
+        >
+            <div>
+                <h2 class="text-[0.9375rem] font-bold">Daftar masa sewa</h2>
+                <p class="text-xs text-muted-foreground">
+                    {tenancies.total} masa sewa tercatat
+                </p>
+            </div>
+            {#if hasFilters}
+                <span
+                    class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+                    >Filter aktif</span
+                >
+            {/if}
+        </div>
+
+        {#if tenancies.data.length === 0}
+            <EmptyState
+                icon={CalendarClock}
+                title={hasFilters
+                    ? 'Tidak ada masa sewa yang cocok'
+                    : 'Belum ada masa sewa'}
+                description={hasFilters
+                    ? 'Coba ubah filter status atau properti.'
+                    : 'Buat booking atau catat check-in langsung untuk memulai masa sewa.'}
+            >
+                {#if hasFilters}
+                    <LinkButton href="/owner/tenancies" variant="outline"
+                        >Hapus filter</LinkButton
+                    >
+                {:else}
+                    <LinkButton href="/owner/direct-check-ins/create"
+                        >Check-in langsung</LinkButton
+                    >
+                {/if}
+            </EmptyState>
+        {:else}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[58rem] text-left text-sm">
+                    <thead
+                        class="border-b bg-muted/40 text-[0.6875rem] tracking-wider text-muted-foreground uppercase"
+                    >
+                        <tr>
+                            <th class="px-5 py-3 font-semibold">Penyewa</th>
+                            <th class="px-5 py-3 font-semibold">
+                                Properti / kamar
+                            </th>
+                            <th class="px-5 py-3 font-semibold">Periode</th>
+                            <th class="px-5 py-3 font-semibold">Tarif</th>
+                            <th class="px-5 py-3 font-semibold">Status</th>
+                            <th class="px-5 py-3 text-right font-semibold"
+                                >Aksi</th
+                            >
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border/60">
+                        {#each tenancies.data as tenancy (tenancy.id)}
+                            <tr class="transition-colors hover:bg-muted/30">
+                                <td class="px-5 py-3.5">
+                                    <Link
+                                        href={`/owner/residents/${tenancy.resident.id}`}
+                                        class="block truncate font-semibold hover:text-primary"
+                                        >{tenancy.resident.full_name}</Link
+                                    >
+                                    <p
+                                        class="mt-0.5 text-xs text-muted-foreground"
+                                    >
+                                        {tenancy.resident.whatsapp_number}
+                                    </p>
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    <p class="font-medium"
+                                        >{tenancy.property.name}</p
+                                    >
+                                    <p
+                                        class="mt-0.5 text-xs text-muted-foreground"
+                                    >
+                                        Kamar {tenancy.room.code}
+                                    </p>
+                                </td>
+                                <td class="px-5 py-3.5 text-xs">
+                                    <p class="font-medium">
+                                        {formatDate(
+                                            tenancy.planned_start_date,
+                                        )}
+                                    </p>
+                                    <p class="mt-0.5 text-muted-foreground">
+                                        kembali
+                                        {formatDate(
+                                            tenancy.planned_end_exclusive,
+                                        )}
+                                    </p>
+                                </td>
+                                <td
+                                    class="px-5 py-3.5 font-semibold tabular-nums"
+                                >
+                                    {formatRupiah(
+                                        tenancy.agreed_monthly_rent_rupiah,
+                                    )}
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    <StatusBadge status={tenancy.status} />
+                                </td>
+                                <td class="px-5 py-3.5 text-right">
+                                    <Link
+                                        href={`/owner/tenancies/${tenancy.id}`}
+                                        class="text-xs font-semibold text-primary hover:underline"
+                                        >Detail</Link
+                                    >
+                                </td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </div>
+            <Pagination paginator={tenancies} noun="masa sewa" />
         {/if}
-    </section>
+    </Panel>
 </main>

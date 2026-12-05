@@ -3,7 +3,7 @@
 namespace Tests\Feature\Owner;
 
 use App\Models\Invoice;
-use App\Support\TenancyService;
+use App\Services\TenancyService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;

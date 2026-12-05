@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\MonthlyBillingCycle;
+use App\Services\MonthlyBillingCycle;
 use PHPUnit\Framework\TestCase;
 
 class MonthlyBillingCycleTest extends TestCase

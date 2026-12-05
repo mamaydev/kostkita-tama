@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Tenancy;
-use App\Support\RecurringInvoiceService;
+use App\Services\RecurringInvoiceService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 

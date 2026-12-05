@@ -1,7 +1,7 @@
 <script module lang="ts">
     export const layout = {
-        title: 'Masuk ke akun KostKita',
-        description: 'Masukkan email dan kata sandi untuk melanjutkan',
+        title: 'Masuk ke KostKita',
+        description: 'Masukkan email dan kata sandi untuk melanjutkan.',
     };
 </script>
 
@@ -29,10 +29,13 @@
     } = $props();
 </script>
 
-<AppHead title="Log in" />
+<AppHead title="Masuk" />
 
 {#if status}
-    <div class="mb-4 text-center text-sm font-medium text-green-600">
+    <div
+        class="mb-5 rounded-lg border border-emerald-600/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300"
+        role="status"
+    >
         {status}
     </div>
 {/if}
@@ -43,25 +46,26 @@
     class="flex flex-col gap-6"
 >
     {#snippet children({ errors, processing })}
-        <div class="grid gap-6">
-            <div class="grid gap-2">
+        <div class="grid gap-5">
+            <div class="grid gap-1.5">
                 <Label for="email">Alamat email</Label>
                 <Input
                     id="email"
                     type="email"
                     name="email"
                     required
+                    autofocus
                     autocomplete="email"
                     placeholder="nama@email.com"
                 />
                 <InputError message={errors.email} />
             </div>
 
-            <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                <Label for="password">Kata sandi</Label>
+            <div class="grid gap-1.5">
+                <div class="flex items-center justify-between gap-3">
+                    <Label for="password">Kata sandi</Label>
                     {#if canResetPassword}
-                        <TextLink href={request()} class="text-sm">
+                        <TextLink href={request()} class="text-xs">
                             Lupa kata sandi?
                         </TextLink>
                     {/if}
@@ -76,16 +80,17 @@
                 <InputError message={errors.password} />
             </div>
 
-            <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" />
-                    <span>Ingat saya</span>
-                </Label>
-            </div>
+            <Label
+                for="remember"
+                class="flex items-center gap-2.5 text-sm font-normal text-muted-foreground"
+            >
+                <Checkbox id="remember" name="remember" />
+                <span>Ingat saya di perangkat ini</span>
+            </Label>
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="mt-1 w-full"
                 disabled={processing}
                 data-test="login-button"
             >
@@ -94,7 +99,9 @@
             </Button>
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
+        <div
+            class="border-t border-border/60 pt-5 text-center text-sm text-muted-foreground"
+        >
             Belum punya akun?
             <TextLink href={register()}>Daftar sebagai pemilik</TextLink>
         </div>

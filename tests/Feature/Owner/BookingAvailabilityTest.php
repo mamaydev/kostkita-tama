@@ -5,7 +5,7 @@ namespace Tests\Feature\Owner;
 use App\Models\AuditLog;
 use App\Models\Booking;
 use App\Models\Resident;
-use App\Support\RoomAvailabilityService;
+use App\Services\RoomAvailabilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

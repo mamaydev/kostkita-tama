@@ -1,11 +1,13 @@
 <script module lang="ts">
-    import { edit as editAppearance } from '@/routes/appearance';
-
     export const layout = {
         breadcrumbs: [
             {
-                title: 'Appearance settings',
-                href: editAppearance(),
+                title: 'Pengaturan',
+                href: '/settings/profile',
+            },
+            {
+                title: 'Tampilan',
+                href: '#',
             },
         ],
     };
@@ -14,18 +16,14 @@
 <script lang="ts">
     import AppearanceTabs from '@/components/AppearanceTabs.svelte';
     import AppHead from '@/components/AppHead.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import Panel from '@/components/Panel.svelte';
 </script>
 
-<AppHead title="Appearance settings" />
+<AppHead title="Pengaturan tampilan" />
 
-<h1 class="sr-only">Appearance settings</h1>
-
-<div class="space-y-6">
-    <Heading
-        variant="small"
-        title="Appearance settings"
-        description="Update the appearance settings for your account"
-    />
+<Panel
+    title="Tema tampilan"
+    description="Pilih tema terang, gelap, atau ikuti pengaturan perangkat Anda."
+>
     <AppearanceTabs />
-</div>
+</Panel>

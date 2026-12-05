@@ -9,9 +9,9 @@ use App\Models\Property;
 use App\Models\Room;
 use App\Models\RoomType;
 use App\Models\Tenancy;
-use App\Support\AuditLogger;
-use App\Support\RoomAvailabilityService;
-use App\Support\TenantContext;
+use App\Services\AuditLogger;
+use App\Services\RoomAvailabilityService;
+use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +33,10 @@ class PropertyController extends Controller
                 $query->where('name', 'like', '%'.$search.'%')->orWhere('address', 'like', '%'.$search.'%');
             }))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->withCount([
+                'rooms' => fn ($query) => $query->whereNull('archived_at'),
+                'roomTypes',
+            ])
             ->orderBy('status')
             ->orderBy('name')
             ->paginate(15)
@@ -85,9 +89,17 @@ class PropertyController extends Controller
     {
         $property = $tenantContext->current()->properties()->findOrFail($property);
         $this->authorize('view', $property);
+        $property->loadCount([
+            'rooms' => fn ($query) => $query->whereNull('archived_at'),
+            'roomTypes',
+        ]);
 
         return Inertia::render('Owner/Properties/Show', [
-            'property' => $property->only(['id', 'name', 'address', 'status', 'archived_at', 'updated_at']),
+            'property' => [
+                ...$property->only(['id', 'name', 'address', 'status', 'archived_at', 'updated_at']),
+                'rooms_count' => $property->rooms_count,
+                'room_types_count' => $property->room_types_count,
+            ],
         ]);
     }
 

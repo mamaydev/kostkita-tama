@@ -16,3 +16,8 @@ export type NavItem = {
     icon?: NavIcon;
     isActive?: boolean;
 };
+
+export type NavGroup = {
+    title: string;
+    items: NavItem[];
+};
