@@ -27,11 +27,11 @@ jobs:
       github.event.workflow_run.name == 'tests' &&
       vars.KOSTKITA_DEPLOYMENT_ENABLED == 'true'
     name: Build and deploy on the designated LXC runner
-    runs-on: [self-hosted, linux, x64, kostkita]
+    runs-on: [self-hosted, linux, x64, kostkita-tama]
     # Create the staging environment and restrict it to main before enabling
     # KOSTKITA_DEPLOYMENT_ENABLED. Keep the flag off during initial setup.
     environment: staging
-    timeout-minutes: 120
+    timeout-minutes: 20
     env:
       CANDIDATE_SHA: ${{ github.event.workflow_run.head_sha }}
       KOSTKITA_EXPECTED_HOSTNAME: ${{ vars.KOSTKITA_EXPECTED_HOSTNAME }}

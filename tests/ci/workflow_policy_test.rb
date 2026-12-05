@@ -38,7 +38,7 @@ class WorkflowPolicyTest < Minitest::Test
   end
 
   def test_deployment_targets_designated_runner_and_staging_environment
-    assert_equal ['self-hosted', 'linux', 'x64', 'kostkita'], @deploy.fetch('runs-on')
+    assert_equal ['self-hosted', 'linux', 'x64', 'kostkita-tama'], @deploy.fetch('runs-on')
     assert_equal 'staging', @deploy.fetch('environment')
     assert_equal({ 'contents' => 'read' }, @workflow.fetch('permissions'))
     assert_equal '${{ vars.KOSTKITA_EXPECTED_HOSTNAME }}', @deploy.fetch('env').fetch('KOSTKITA_EXPECTED_HOSTNAME')
@@ -63,7 +63,7 @@ class WorkflowPolicyTest < Minitest::Test
     refute_nil validate
 
     config = YAML.safe_load_file(File.expand_path('../../.github/actionlint.yaml', __dir__))
-    assert_equal ['kostkita'], config.fetch('self-hosted-runner').fetch('labels')
+    assert_equal ['kostkita-tama'], config.fetch('self-hosted-runner').fetch('labels')
     ignores = config.fetch('paths').fetch('.github/workflows/deploy.yml').fetch('ignore')
     assert_equal ['unexpected key "queue" for "concurrency" section'], ignores
   end

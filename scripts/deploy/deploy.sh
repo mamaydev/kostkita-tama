@@ -12,7 +12,7 @@ git diff --quiet && git diff --cached --quiet || { echo 'Tracked checkout has lo
 expected_hostname=${KOSTKITA_EXPECTED_HOSTNAME:-}
 [[ -n "$expected_hostname" ]] || { echo 'Expected deployment hostname is not configured' >&2; exit 1; }
 [[ "$(hostname -s)" == "$expected_hostname" ]] || { echo 'Runner hostname does not match the configured target' >&2; exit 1; }
-[[ "${RUNNER_NAME:-}" == 'kost-kita' ]] || { echo 'GitHub runner name does not match kost-kita' >&2; exit 1; }
+[[ "${RUNNER_NAME:-}" == 'lxc-10026-kostkita-tama' ]] || { echo 'GitHub runner name does not match lxc-10026-kostkita-tama' >&2; exit 1; }
 command -v systemd-detect-virt >/dev/null || { echo 'Cannot verify the runner container type' >&2; exit 1; }
 [[ "$(systemd-detect-virt --container)" == lxc ]] || { echo 'Runner is not inside an LXC container' >&2; exit 1; }
 # Hostname, runner name, and IP are useful guards, but they do not prove the

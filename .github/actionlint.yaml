@@ -1,6 +1,6 @@
 self-hosted-runner:
   labels:
-    - kostkita
+    - kostkita-tama
 
 paths:
   .github/workflows/deploy.yml:

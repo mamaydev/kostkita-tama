@@ -169,7 +169,7 @@ printf '%s' "${HTTP_STATUS:-200}"
 ''')
         curl.chmod(0o755)
         self.env = os.environ.copy()
-        self.env.update(PATH=f'{self.bin}:{os.environ["PATH"]}', REAL_PYTHON=sys.executable, KOSTKITA_EXPECTED_HOSTNAME='kostkita-app', KOSTKITA_MIN_FREE_DISK_BYTES='1000000000', KOSTKITA_MIN_FREE_INODES='1000', RUNNER_NAME='kost-kita', DOCKER_ROOT=str(self.docker_root), DEPLOY_LOCK_PATH=str(self.root / 'deploy.lock'), DOCKER_LOG=str(self.log), FLOCK_LOG=str(self.base / 'flock.log'), IMAGE_TAGS=str(self.base / 'images.log'), GITHUB_ACTIONS='true', GITHUB_EVENT_NAME='workflow_run', GITHUB_EVENT_PATH=str(self.event_path), GITHUB_REF='refs/heads/main', GITHUB_RUN_ID='100', GITHUB_RUN_ATTEMPT='1', GITHUB_TOKEN='fixture', GITHUB_API_URL='https://api.github.com', GITHUB_REPOSITORY='test/repo', CURL_LOG=str(self.base / 'curl.log'))
+        self.env.update(PATH=f'{self.bin}:{os.environ["PATH"]}', REAL_PYTHON=sys.executable, KOSTKITA_EXPECTED_HOSTNAME='kostkita-app', KOSTKITA_MIN_FREE_DISK_BYTES='1000000000', KOSTKITA_MIN_FREE_INODES='1000', RUNNER_NAME='lxc-10026-kostkita-tama', DOCKER_ROOT=str(self.docker_root), DEPLOY_LOCK_PATH=str(self.root / 'deploy.lock'), DOCKER_LOG=str(self.log), FLOCK_LOG=str(self.base / 'flock.log'), IMAGE_TAGS=str(self.base / 'images.log'), GITHUB_ACTIONS='true', GITHUB_EVENT_NAME='workflow_run', GITHUB_EVENT_PATH=str(self.event_path), GITHUB_REF='refs/heads/main', GITHUB_RUN_ID='100', GITHUB_RUN_ATTEMPT='1', GITHUB_TOKEN='fixture', GITHUB_API_URL='https://api.github.com', GITHUB_REPOSITORY='test/repo', CURL_LOG=str(self.base / 'curl.log'))
 
     def tearDown(self):
         self.tmp.cleanup()
