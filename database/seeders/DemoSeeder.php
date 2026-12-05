@@ -68,8 +68,7 @@ class DemoSeeder extends Seeder
         $this->price($tenant, $residence, $premium, 3_500_000, $owner);
         $this->price($tenant, $annex, $economy, 900_000, $owner);
 
-        $rooms = [];
-        foreach ([
+        $rooms = $this->createRooms($tenant, $residence, [
             ['M-01', $standard, 'rentable'],
             ['M-02', $standard, 'rentable'],
             ['M-03', $deluxe, 'rentable'],
@@ -80,14 +79,14 @@ class DemoSeeder extends Seeder
             ['M-08', $premium, 'out_of_service'],
             ['M-09', $standard, 'rentable'],
             ['M-10', $deluxe, 'rentable'],
-        ] as [$code, $type, $status]) {
-            $rooms[$code] = $this->room($tenant, $residence, $code, $type, $status);
-        }
+        ]);
 
-        $annexRooms = [];
-        foreach (['S-01', 'S-02', 'S-03', 'S-04'] as $index => $code) {
-            $annexRooms[$code] = $this->room($tenant, $annex, $code, $economy, $index === 3 ? 'out_of_service' : 'rentable');
-        }
+        $annexRooms = $this->createRooms($tenant, $annex, [
+            ['S-01', $economy, 'rentable'],
+            ['S-02', $economy, 'rentable'],
+            ['S-03', $economy, 'rentable'],
+            ['S-04', $economy, 'out_of_service'],
+        ]);
 
         $residents = collect([
             'Dewi Lestari' => '+62 812-9000-1001',
@@ -176,10 +175,14 @@ class DemoSeeder extends Seeder
         $type = $this->roomType($tenant, $property, 'Standar', 'Kamar furnished dengan kamar mandi dalam.');
         $this->price($tenant, $property, $type, 1_250_000, $owner);
 
-        $rooms = [];
-        foreach (['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06'] as $code) {
-            $rooms[$code] = $this->room($tenant, $property, $code, $type, 'rentable');
-        }
+        $rooms = $this->createRooms($tenant, $property, [
+            ['A-01', $type, 'rentable'],
+            ['A-02', $type, 'rentable'],
+            ['A-03', $type, 'rentable'],
+            ['A-04', $type, 'rentable'],
+            ['A-05', $type, 'rentable'],
+            ['A-06', $type, 'rentable'],
+        ]);
 
         $first = $this->resident($tenant, 'Bayu Firmansyah', '+62 813-9000-2001');
         $second = $this->resident($tenant, 'Larasati Dewi', '+62 813-9000-2002');
@@ -217,6 +220,7 @@ class DemoSeeder extends Seeder
         ]);
     }
 
+    /** @param array<string, Room> $rooms */
     private function seedMaintenance(Tenant $tenant, User $owner, Property $property, array $rooms): void
     {
         $ac = MaintenanceJob::query()->create([
@@ -273,6 +277,10 @@ class DemoSeeder extends Seeder
         ]);
     }
 
+    /**
+     * @param  array<string, Room>  $rooms
+     * @param  array<string, Room>  $annexRooms
+     */
     private function seedExpenses(Tenant $tenant, User $owner, Property $residence, Property $annex, array $rooms, array $annexRooms): void
     {
         $expenses = [
@@ -350,6 +358,20 @@ class DemoSeeder extends Seeder
             'effective_from' => $this->today->subMonthsNoOverflow(12)->toDateString(),
             'created_by' => $owner->id,
         ]);
+    }
+
+    /**
+     * @param  list<array{0: string, 1: RoomType, 2: string}>  $definitions
+     * @return array<string, Room>
+     */
+    private function createRooms(Tenant $tenant, Property $property, array $definitions): array
+    {
+        $rooms = [];
+        foreach ($definitions as [$code, $type, $status]) {
+            $rooms[$code] = $this->room($tenant, $property, $code, $type, $status);
+        }
+
+        return $rooms;
     }
 
     private function room(Tenant $tenant, Property $property, string $code, RoomType $type, string $status): Room

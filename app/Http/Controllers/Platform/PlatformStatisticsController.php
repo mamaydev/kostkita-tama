@@ -22,10 +22,11 @@ class PlatformStatisticsController extends Controller
 
         $ownerTrend = collect(range(5, 0))->map(function (int $offset) use ($now): array {
             $month = $now->subMonthsNoOverflow($offset)->startOfMonth();
+            $month->locale('id');
 
             return [
                 'month' => $month->toDateString(),
-                'label' => $month->locale('id')->translatedFormat('M'),
+                'label' => $month->translatedFormat('M'),
                 'count' => User::query()
                     ->where('role', 'owner')
                     ->whereBetween('created_at', [$month->startOfMonth()->utc(), $month->endOfMonth()->utc()])
