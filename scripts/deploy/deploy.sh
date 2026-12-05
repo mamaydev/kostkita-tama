@@ -48,7 +48,7 @@ try:
     repository = sys.argv[2]
     if (payload.get('action') != 'completed'
             or event_repository.get('full_name') != repository
-            or run.get('workflow_id') != 405373892
+            or run.get('workflow_id') != 442217723
             or run.get('name') != 'tests'
             or run.get('event') != 'push'
             or run.get('head_branch') != 'main'

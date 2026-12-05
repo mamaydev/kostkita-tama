@@ -37,7 +37,7 @@ class DeploymentSafetyTest(unittest.TestCase):
             'action': 'completed',
             'repository': {'full_name': 'test/repo'},
             'workflow_run': {
-                'workflow_id': 405373892,
+                'workflow_id': 442217723,
                 'name': 'tests',
                 'event': 'push',
                 'head_branch': 'main',

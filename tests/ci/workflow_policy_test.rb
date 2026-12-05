@@ -21,7 +21,7 @@ class WorkflowPolicyTest < Minitest::Test
     assert_includes condition, "github.event.workflow_run.event == 'push'"
     assert_includes condition, "github.event.workflow_run.head_branch == 'main'"
     assert_includes condition, 'github.event.workflow_run.head_repository.full_name == github.repository'
-    assert_includes condition, 'github.event.workflow_run.workflow_id == 405373892'
+    assert_includes condition, 'github.event.workflow_run.workflow_id == 442217723'
     assert_includes condition, "github.event.workflow_run.name == 'tests'"
     assert_includes condition, "vars.KOSTKITA_DEPLOYMENT_ENABLED == 'true'"
     assert_equal ['deploy'], @workflow.fetch('jobs').keys
@@ -30,7 +30,7 @@ class WorkflowPolicyTest < Minitest::Test
       "github.event.workflow_run.event == 'push'",
       "github.event.workflow_run.head_branch == 'main'",
       'github.event.workflow_run.head_repository.full_name == github.repository',
-      'github.event.workflow_run.workflow_id == 405373892',
+      'github.event.workflow_run.workflow_id == 442217723',
       "github.event.workflow_run.name == 'tests'",
       "vars.KOSTKITA_DEPLOYMENT_ENABLED == 'true'"
     ]
