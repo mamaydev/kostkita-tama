@@ -22,7 +22,10 @@ class StoragePolicyTest < Minitest::Test
   def test_docker_image_sets_initial_directory_ownership_during_build
     dockerfile = File.read(File.expand_path('../../Dockerfile', __dir__))
 
-    assert_match(/RUN chown -R www-data:www-data \/var\/www\/html\/storage \/var\/www\/html\/bootstrap\/cache/, dockerfile)
+    assert_match(%r{/var/www/html/storage/framework/cache/data}, dockerfile,
+                 'the build must create the cache directory excluded by .dockerignore')
+    assert_match(/chown -R www-data:www-data \/var\/www\/html\/storage \/var\/www\/html\/bootstrap\/cache/, dockerfile)
+    assert_match(/chmod -R 775 \/var\/www\/html\/storage \/var\/www\/html\/bootstrap\/cache/, dockerfile)
   end
 
   def test_release_revision_response_is_not_cacheable
