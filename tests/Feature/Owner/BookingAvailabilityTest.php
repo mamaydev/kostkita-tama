@@ -19,6 +19,7 @@ class BookingAvailabilityTest extends TestCase
 
     public function test_pending_booking_does_not_block_but_confirmed_overlap_does(): void
     {
+        $this->travelTo(CarbonImmutable::parse('2026-11-01 00:00:00', 'Asia/Jakarta'));
         ['owner' => $owner, 'tenant' => $tenant, 'property' => $property, 'room' => $room] = $this->createOwnerWithRoom();
         $resident = Resident::query()->create([
             'tenant_id' => $tenant->id,
