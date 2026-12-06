@@ -38,6 +38,14 @@ The mail provider must allow the configured sender address. Verification links a
 
 Resend is supported natively: set `MAIL_MAILER=resend`, fill `RESEND_API_KEY`, verify the sending domain in Resend, and use that domain in `MAIL_FROM_ADDRESS`. A local SMTP catcher such as Mailpit also works during development with `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, and port `1025`.
 
+After configuring mail, verify delivery from the server shell:
+
+```sh
+php artisan app:mail-test owner@example.com
+```
+
+The command prints the active mailer and sender, sends a test message, and reports the transport error if delivery fails. When `MAIL_MAILER=log`, it warns that the message only goes to `storage/logs/laravel.log`.
+
 If mail delivery is unavailable, an operator with shell access can print a fresh, one-hour verification link:
 
 ```sh
