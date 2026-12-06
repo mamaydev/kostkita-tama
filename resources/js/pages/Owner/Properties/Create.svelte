@@ -9,21 +9,89 @@
 
 <script lang="ts">
     import { Form, Link } from '@inertiajs/svelte';
+    import Building2 from '@lucide/svelte/icons/building-2';
     import AppHead from '@/components/AppHead.svelte';
-    import InputError from '@/components/InputError.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Panel from '@/components/Panel.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
 </script>
 
-<AppHead title="Tambah properti" />
+<AppHead title="Tambah Properti" />
 
-<main class="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-8">
-    <header class="space-y-2"><p class="text-sm font-medium text-muted-foreground">Properti</p><h1 class="text-3xl font-semibold tracking-tight">Tambah properti</h1><p class="text-sm text-muted-foreground">Masukkan informasi dasar. Kepemilikan tenant ditetapkan oleh server.</p></header>
-    <Form action="/owner/properties" method="post" class="space-y-5 rounded-xl border bg-card p-5 shadow-sm">
+<main class="page-container max-w-3xl">
+    <PageHeader
+        eyebrow="Properti"
+        title="Tambah properti"
+        description="Masukkan informasi dasar. Kepemilikan tenant ditetapkan otomatis oleh server."
+    />
+
+    <Form
+        action="/owner/properties"
+        method="post"
+        class="surface space-y-5 p-5 md:p-6"
+    >
         {#snippet children({ errors, processing })}
-            <div class="space-y-2"><label for="name" class="text-sm font-medium">Nama properti <span aria-hidden="true">*</span></label><Input id="name" name="name" required maxlength={160} autocomplete="organization" placeholder="Contoh: Kost Melati" /><InputError message={errors.name} /></div>
-            <div class="space-y-2"><label for="address" class="text-sm font-medium">Alamat atau lokasi</label><textarea id="address" name="address" rows={4} maxlength={1000} class="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="Alamat atau catatan lokasi"></textarea><InputError message={errors.address} /></div>
-            <div class="flex flex-wrap justify-end gap-3 border-t pt-4"><Link href="/owner/properties" class="inline-flex items-center rounded-md border px-4 py-2 text-sm">Batal</Link><Button type="submit" disabled={processing}>{processing ? 'Menyimpan…' : 'Simpan properti'}</Button></div>
+            <div class="space-y-1.5">
+                <label for="name" class="field-label"
+                    >Nama properti
+                    <span class="text-destructive">*</span></label
+                >
+                <Input
+                    id="name"
+                    name="name"
+                    required
+                    maxlength={160}
+                    autocomplete="organization"
+                    placeholder="Contoh: Kost Melati"
+                />
+                {#if errors.name}
+                    <p class="text-xs font-medium text-destructive">
+                        {errors.name}
+                    </p>
+                {/if}
+            </div>
+            <div class="space-y-1.5">
+                <label for="address" class="field-label"
+                    >Alamat atau lokasi</label
+                >
+                <textarea
+                    id="address"
+                    name="address"
+                    rows={4}
+                    maxlength="1000"
+                    class="w-full"
+                    placeholder="Alamat lengkap atau patokan lokasi"
+                ></textarea>
+                {#if errors.address}
+                    <p class="text-xs font-medium text-destructive">
+                        {errors.address}
+                    </p>
+                {/if}
+            </div>
+
+            <div
+                class="flex items-start gap-2.5 rounded-xl border bg-muted/30 p-3 text-xs leading-5 text-muted-foreground"
+            >
+                <Building2 class="mt-0.5 size-4 shrink-0 text-primary" />
+                <p>
+                    Setelah properti dibuat, tambahkan tipe kamar, kamar, lalu
+                    tarif sebelum mencatat booking.
+                </p>
+            </div>
+
+            <div
+                class="flex flex-wrap justify-end gap-3 border-t border-border/60 pt-4"
+            >
+                <Link
+                    href="/owner/properties"
+                    class="inline-flex h-10 items-center rounded-lg border bg-card px-4 text-sm font-semibold hover:bg-accent"
+                    >Batal</Link
+                >
+                <Button type="submit" disabled={processing}>
+                    {processing ? 'Menyimpan…' : 'Simpan properti'}
+                </Button>
+            </div>
         {/snippet}
     </Form>
 </main>

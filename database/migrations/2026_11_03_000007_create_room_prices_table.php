@@ -33,13 +33,14 @@ return new class extends Migration
             $table->index(['tenant_id', 'property_id', 'effective_from', 'effective_until_exclusive'], 'room_prices_effective_idx');
         });
 
-        $valid = 'monthly_rent_rupiah > 0 AND ((room_id IS NOT NULL AND room_type_id IS NULL) OR (room_id IS NULL AND room_type_id IS NOT NULL)) AND (effective_until_exclusive IS NULL OR effective_until_exclusive > effective_from)';
+        $condition = 'monthly_rent_rupiah > 0 AND ((room_id IS NOT NULL AND room_type_id IS NULL) OR (room_id IS NULL AND room_type_id IS NOT NULL)) AND (effective_until_exclusive IS NULL OR effective_until_exclusive > effective_from)';
+        $valid = 'NEW.monthly_rent_rupiah > 0 AND ((NEW.room_id IS NOT NULL AND NEW.room_type_id IS NULL) OR (NEW.room_id IS NULL AND NEW.room_type_id IS NOT NULL)) AND (NEW.effective_until_exclusive IS NULL OR NEW.effective_until_exclusive > NEW.effective_from)';
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
             DB::statement("CREATE TRIGGER room_prices_check_insert BEFORE INSERT ON room_prices WHEN NOT ($valid) BEGIN SELECT RAISE(ABORT, 'invalid room_prices record'); END");
             DB::statement("CREATE TRIGGER room_prices_check_update BEFORE UPDATE ON room_prices WHEN NOT ($valid) BEGIN SELECT RAISE(ABORT, 'invalid room_prices record'); END");
         } else {
-            DB::statement("ALTER TABLE room_prices ADD CONSTRAINT room_prices_check CHECK ($valid)");
+            DB::statement("ALTER TABLE room_prices ADD CONSTRAINT room_prices_check CHECK ($condition)");
         }
     }
 

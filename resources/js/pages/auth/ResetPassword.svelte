@@ -1,7 +1,7 @@
 <script module lang="ts">
     export const layout = {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
+        title: 'Atur ulang kata sandi',
+        description: 'Masukkan kata sandi baru untuk akun Anda.',
     };
 </script>
 
@@ -27,7 +27,7 @@
     } = $props();
 </script>
 
-<AppHead title="Reset password" />
+<AppHead title="Atur ulang kata sandi" />
 
 <Form
     {...update.form()}
@@ -35,8 +35,8 @@
     resetOnSuccess={['password', 'password_confirmation']}
 >
     {#snippet children({ errors, processing })}
-        <div class="grid gap-6">
-            <div class="grid gap-2">
+        <div class="grid gap-5">
+            <div class="grid gap-1.5">
                 <Label for="email">Email</Label>
                 <Input
                     id="email"
@@ -44,33 +44,31 @@
                     name="email"
                     autocomplete="email"
                     value={email}
-                    class="mt-1 block w-full"
                     readonly
+                    class="bg-muted/40"
                 />
-                <InputError message={errors.email} class="mt-2" />
+                <InputError message={errors.email} />
             </div>
 
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
+            <div class="grid gap-1.5">
+                <Label for="password">Kata sandi baru</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     autocomplete="new-password"
-                    class="mt-1 block w-full"
-                    placeholder="Password"
+                    placeholder="Kata sandi baru"
                     passwordrules={passwordRules}
                 />
                 <InputError message={errors.password} />
             </div>
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
+            <div class="grid gap-1.5">
+                <Label for="password_confirmation">Ulangi kata sandi</Label>
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
                     autocomplete="new-password"
-                    class="mt-1 block w-full"
-                    placeholder="Confirm password"
+                    placeholder="Ulangi kata sandi baru"
                     passwordrules={passwordRules}
                 />
                 <InputError message={errors.password_confirmation} />
@@ -78,12 +76,12 @@
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="mt-1 w-full"
                 disabled={processing}
                 data-test="reset-password-button"
             >
                 {#if processing}<Spinner />{/if}
-                Reset password
+                Simpan kata sandi baru
             </Button>
         </div>
     {/snippet}

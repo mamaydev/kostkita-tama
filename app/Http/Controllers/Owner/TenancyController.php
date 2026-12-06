@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\Tenancy;
-use App\Support\RoomPriceService;
-use App\Support\TenancyService;
-use App\Support\TenantContext;
+use App\Services\RoomPriceService;
+use App\Services\TenancyService;
+use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,6 +36,7 @@ class TenancyController extends Controller
 
         return Inertia::render('Owner/Tenancies/Index', [
             'tenancies' => $tenancies,
+            'properties' => $tenant->properties()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'filters' => [
                 'status' => $filters['status'] ?? '',
                 'property_id' => $filters['property_id'] ?? '',
@@ -51,7 +52,7 @@ class TenancyController extends Controller
             ->where('tenant_id', $tenant->id)
             ->whereNull('archived_at')
             ->where('operational_status', 'rentable')
-            ->with(['property:id,name', 'roomType:id,name'])
+            ->with(['property:id,name', 'roomType:id,name,status'])
             ->orderBy('property_id')
             ->orderBy('code')
             ->get()

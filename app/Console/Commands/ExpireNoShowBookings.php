@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Booking;
 use App\Models\Room;
-use App\Support\RoomAvailabilityService;
+use App\Services\RoomAvailabilityService;
 use Illuminate\Console\Command;
 
 class ExpireNoShowBookings extends Command

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
-use App\Support\Reports\OwnerDashboardSummary;
-use App\Support\TenantContext;
+use App\Reporting\OwnerDashboardSummary;
+use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

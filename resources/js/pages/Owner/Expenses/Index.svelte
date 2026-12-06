@@ -1,25 +1,410 @@
 <script module lang="ts">
-    export const layout = { breadcrumbs: [{ title: 'Biaya', href: '/owner/expenses' }] };
+    export const layout = {
+        breadcrumbs: [{ title: 'Biaya', href: '/owner/expenses' }],
+    };
 </script>
 
 <script lang="ts">
     import { Form, Link } from '@inertiajs/svelte';
+    import Receipt from '@lucide/svelte/icons/receipt';
     import AppHead from '@/components/AppHead.svelte';
-    import InputError from '@/components/InputError.svelte';
+    import EmptyState from '@/components/EmptyState.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Pagination from '@/components/Pagination.svelte';
+    import Panel from '@/components/Panel.svelte';
+    import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
-    type Expense = { id: number; kind: string; category: string; description: string; amount_due_rupiah: number; paid_rupiah: number; outstanding_rupiah: number; status: string; incurred_on: string; property: { id: number; name: string } | null; room: { id: number; code: string } | null; maintenance_category: string | null };
-    type Page<T> = { data: T[]; links: { url: string | null; label: string; active: boolean }[]; from: number | null; to: number | null; total: number };
-    type Property = { id: number; name: string; rooms: { id: number; code: string }[] };
-    let { expenses, properties, filters }: { expenses: Page<Expense>; properties: Property[]; filters: { kind: string; property_id: string; status: string } } = $props();
-    const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
-    const label: Record<string, string> = { maintenance: 'Maintenance', operational: 'Operasional', unpaid: 'Belum dibayar', partial: 'Dibayar sebagian', paid: 'Lunas' };
+    import { formatDate, formatRupiah, statusLabel } from '@/lib/format';
+
+    type Expense = {
+        id: number;
+        kind: string;
+        category: string;
+        description: string;
+        amount_due_rupiah: number;
+        paid_rupiah: number;
+        outstanding_rupiah: number;
+        status: string;
+        incurred_on: string;
+        property: { id: number; name: string } | null;
+        room: { id: number; code: string } | null;
+        maintenance_category: string | null;
+    };
+    type Property = {
+        id: number;
+        name: string;
+        rooms: { id: number; code: string }[];
+    };
+
+    let {
+        expenses,
+        properties,
+        filters,
+    }: {
+        expenses: {
+            data: Expense[];
+            links: { url: string | null; label: string; active: boolean }[];
+            from: number | null;
+            to: number | null;
+            total: number;
+        };
+        properties: Property[];
+        filters: { kind: string; property_id: string; status: string };
+    } = $props();
+
+    const hasFilters = $derived(
+        Boolean(filters.kind || filters.property_id || filters.status),
+    );
 </script>
 
 <AppHead title="Biaya" />
-<main class="space-y-6 p-4 md:p-8">
-    <header class="space-y-2"><p class="text-sm font-medium text-muted-foreground">Keuangan</p><h1 class="text-3xl font-semibold tracking-tight">Biaya</h1><p class="text-sm text-muted-foreground">Catatan biaya menjadi arus kas keluar hanya setelah pembayaran aktual dicatat.</p></header>
-    <section class="space-y-4 rounded-xl border bg-card p-5 shadow-sm"><div><h2 class="text-lg font-semibold">Catat kewajiban biaya</h2><p class="text-sm text-muted-foreground">Biaya yang belum dibayar tidak dihitung sebagai kas keluar.</p></div><Form action="/owner/expenses" method="post" class="space-y-4">{#snippet children({ errors, processing })}<div class="grid gap-4 sm:grid-cols-2"><div class="space-y-2"><label for="property_id" class="text-sm font-medium">Properti</label><select id="property_id" name="property_id" required class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Pilih properti</option>{#each properties as property (property.id)}<option value={property.id}>{property.name}</option>{/each}</select><InputError message={errors.property_id} /></div><div class="space-y-2"><label for="room_id" class="text-sm font-medium">Kamar (opsional)</label><select id="room_id" name="room_id" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Area umum / tanpa kamar</option>{#each properties as property (property.id)}<optgroup label={property.name}>{#each property.rooms as room (room.id)}<option value={room.id}>{property.name} · {room.code}</option>{/each}</optgroup>{/each}</select><InputError message={errors.room_id} /></div><div class="space-y-2"><label for="kind" class="text-sm font-medium">Jenis biaya</label><select id="kind" name="kind" required class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="operational">Operasional</option><option value="maintenance">Maintenance</option></select><InputError message={errors.kind} /></div><div class="space-y-2"><label for="category" class="text-sm font-medium">Kategori</label><Input id="category" name="category" maxlength={100} required placeholder="Contoh: internet, listrik, perbaikan AC" /><InputError message={errors.category} /></div><div class="space-y-2"><label for="amount_due_rupiah" class="text-sm font-medium">Jumlah kewajiban (Rupiah)</label><Input id="amount_due_rupiah" name="amount_due_rupiah" type="number" min={1} step={1} required /><InputError message={errors.amount_due_rupiah} /></div><div class="space-y-2"><label for="incurred_on" class="text-sm font-medium">Tanggal biaya</label><Input id="incurred_on" name="incurred_on" type="date" required /><InputError message={errors.incurred_on} /></div></div><div class="space-y-2"><label for="description" class="text-sm font-medium">Keterangan</label><textarea id="description" name="description" rows={2} maxlength="2000" required class="w-full rounded-md border bg-background px-3 py-2 text-sm"></textarea><InputError message={errors.description} /></div><InputError message={errors.expense} /><div class="flex justify-end"><Button type="submit" disabled={processing}>{processing ? 'Menyimpan…' : 'Simpan biaya'}</Button></div>{/snippet}</Form></section>
-    <Form action="/owner/expenses" method="get" class="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-4 sm:items-end">{#snippet children({ processing })}<div class="space-y-1"><label for="filter_kind" class="text-sm font-medium">Jenis</label><select id="filter_kind" name="kind" value={filters.kind} class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Semua</option><option value="maintenance">Maintenance</option><option value="operational">Operasional</option></select></div><div class="space-y-1"><label for="filter_property" class="text-sm font-medium">Properti</label><select id="filter_property" name="property_id" value={filters.property_id} class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Semua properti</option>{#each properties as property (property.id)}<option value={property.id}>{property.name}</option>{/each}</select></div><div class="space-y-1"><label for="filter_status" class="text-sm font-medium">Status pembayaran</label><select id="filter_status" name="status" value={filters.status} class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Semua status</option><option value="unpaid">Belum dibayar</option><option value="partial">Dibayar sebagian</option><option value="paid">Lunas</option></select></div><Button type="submit" disabled={processing}>Terapkan filter</Button>{/snippet}</Form>
-    <section class="overflow-hidden rounded-xl border bg-card shadow-sm" aria-label="Daftar biaya">{#if expenses.data.length === 0}<div class="p-10 text-center"><h2 class="font-medium">Belum ada biaya</h2><p class="mt-1 text-sm text-muted-foreground">Catatan biaya yang sudah dibuat akan muncul di sini.</p></div>{:else}<div class="overflow-x-auto"><table class="w-full min-w-[58rem] text-left text-sm"><thead class="border-b bg-muted/40 text-muted-foreground"><tr><th class="px-5 py-3 font-medium">Biaya</th><th class="px-5 py-3 font-medium">Lokasi</th><th class="px-5 py-3 font-medium">Tanggal</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3 text-right font-medium">Kewajiban</th><th class="px-5 py-3 text-right font-medium">Sisa</th><th class="px-5 py-3 text-right font-medium">Aksi</th></tr></thead><tbody class="divide-y">{#each expenses.data as expense (expense.id)}<tr><td class="px-5 py-4"><p class="font-medium">{expense.category} · {label[expense.kind] ?? expense.kind}</p><p class="mt-1 max-w-sm truncate text-xs text-muted-foreground">{expense.description}</p></td><td class="px-5 py-4"><p>{expense.property?.name ?? '—'}</p><p class="text-xs text-muted-foreground">{expense.room ? `Kamar ${expense.room.code}` : 'Area umum'}</p></td><td class="px-5 py-4">{expense.incurred_on}</td><td class="px-5 py-4">{label[expense.status] ?? expense.status}</td><td class="px-5 py-4 text-right">{money(expense.amount_due_rupiah)}</td><td class="px-5 py-4 text-right font-medium">{money(expense.outstanding_rupiah)}</td><td class="px-5 py-4 text-right"><Link href={`/owner/expenses/${expense.id}`} class="text-primary underline-offset-4 hover:underline">Detail</Link></td></tr>{/each}</tbody></table></div><footer class="flex flex-wrap items-center justify-between gap-4 border-t px-5 py-4 text-sm"><p class="text-muted-foreground">Menampilkan {expenses.from ?? 0}–{expenses.to ?? 0} dari {expenses.total} biaya</p><nav aria-label="Navigasi halaman" class="flex flex-wrap gap-1">{#each expenses.links as link, index (index)}{#if link.url}<Link href={link.url} class={`rounded border px-3 py-1.5 ${link.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{link.label}</Link>{:else}<span class="rounded border px-3 py-1.5 text-muted-foreground">{link.label}</span>{/if}{/each}</nav></footer>{/if}</section>
+
+<main class="page-container">
+    <PageHeader
+        eyebrow="Keuangan"
+        title="Biaya"
+        description="Catatan biaya menjadi arus kas keluar hanya setelah pembayaran aktual dicatat."
+    />
+
+    <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_23rem] xl:items-start">
+        <div class="space-y-5">
+            <Form
+                action="/owner/expenses"
+                method="get"
+                class="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-end"
+            >
+                {#snippet children({ processing })}
+                    <div class="space-y-1.5">
+                        <label for="filter_kind" class="field-label"
+                            >Jenis</label
+                        >
+                        <select
+                            id="filter_kind"
+                            name="kind"
+                            value={filters.kind}
+                        >
+                            <option value="">Semua jenis</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="operational">Operasional</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="filter_property" class="field-label"
+                            >Properti</label
+                        >
+                        <select
+                            id="filter_property"
+                            name="property_id"
+                            value={filters.property_id}
+                        >
+                            <option value="">Semua properti</option>
+                            {#each properties as property (property.id)}
+                                <option value={property.id}
+                                    >{property.name}</option
+                                >
+                            {/each}
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="filter_status" class="field-label"
+                            >Status pembayaran</label
+                        >
+                        <select
+                            id="filter_status"
+                            name="status"
+                            value={filters.status}
+                        >
+                            <option value="">Semua status</option>
+                            <option value="unpaid">Belum dibayar</option>
+                            <option value="partial">Dibayar sebagian</option>
+                            <option value="paid">Lunas</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <Button type="submit" disabled={processing}
+                            >Terapkan</Button
+                        >
+                        {#if hasFilters}
+                            <Link
+                                href="/owner/expenses"
+                                class="inline-flex h-10 items-center rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+                                >Reset</Link
+                            >
+                        {/if}
+                    </div>
+                {/snippet}
+            </Form>
+
+            <Panel
+                title="Daftar biaya"
+                description={`${expenses.total} catatan biaya`}
+                flush
+            >
+                {#if expenses.data.length === 0}
+                    <EmptyState
+                        icon={Receipt}
+                        title={hasFilters
+                            ? 'Tidak ada biaya yang cocok'
+                            : 'Belum ada biaya'}
+                        description={hasFilters
+                            ? 'Coba ubah jenis, properti, atau status pembayaran.'
+                            : 'Catatan biaya yang dibuat akan muncul di sini.'}
+                    >
+                        {#if hasFilters}
+                            <Link
+                                href="/owner/expenses"
+                                class="inline-flex h-9 items-center rounded-lg border bg-card px-4 text-sm font-semibold hover:bg-accent"
+                                >Hapus filter</Link
+                            >
+                        {/if}
+                    </EmptyState>
+                {:else}
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[56rem] text-left text-sm">
+                            <thead
+                                class="border-b bg-muted/40 text-[0.6875rem] tracking-wider text-muted-foreground uppercase"
+                            >
+                                <tr>
+                                    <th class="px-5 py-3 font-semibold"
+                                        >Biaya</th
+                                    >
+                                    <th class="px-5 py-3 font-semibold"
+                                        >Lokasi</th
+                                    >
+                                    <th class="px-5 py-3 font-semibold"
+                                        >Tanggal</th
+                                    >
+                                    <th class="px-5 py-3 font-semibold"
+                                        >Status</th
+                                    >
+                                    <th class="px-5 py-3 text-right font-semibold"
+                                        >Kewajiban</th
+                                    >
+                                    <th class="px-5 py-3 text-right font-semibold"
+                                        >Sisa</th
+                                    >
+                                    <th class="px-5 py-3 text-right font-semibold"
+                                        >Aksi</th
+                                    >
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border/60">
+                                {#each expenses.data as expense (expense.id)}
+                                    <tr
+                                        class="transition-colors hover:bg-muted/30"
+                                    >
+                                        <td class="px-5 py-3.5">
+                                            <p class="font-semibold">
+                                                {expense.category}
+                                            </p>
+                                            <p
+                                                class="mt-0.5 max-w-sm truncate text-xs text-muted-foreground"
+                                            >
+                                                {expense.kind === 'maintenance'
+                                                    ? 'Maintenance'
+                                                    : 'Operasional'} ·
+                                                {expense.description}
+                                            </p>
+                                        </td>
+                                        <td class="px-5 py-3.5">
+                                            <p class="font-medium">
+                                                {expense.property?.name ?? '—'}
+                                            </p>
+                                            <p
+                                                class="text-xs text-muted-foreground"
+                                            >
+                                                {expense.room
+                                                    ? `Kamar ${expense.room.code}`
+                                                    : 'Area umum'}
+                                            </p>
+                                        </td>
+                                        <td class="px-5 py-3.5">
+                                            {formatDate(expense.incurred_on)}
+                                        </td>
+                                        <td class="px-5 py-3.5">
+                                            <StatusBadge
+                                                status={expense.status}
+                                            />
+                                        </td>
+                                        <td
+                                            class="tabular px-5 py-3.5 text-right"
+                                        >
+                                            {formatRupiah(
+                                                expense.amount_due_rupiah,
+                                            )}
+                                        </td>
+                                        <td
+                                            class="tabular px-5 py-3.5 text-right font-semibold"
+                                        >
+                                            {formatRupiah(
+                                                expense.outstanding_rupiah,
+                                            )}
+                                        </td>
+                                        <td class="px-5 py-3.5 text-right">
+                                            <Link
+                                                href={`/owner/expenses/${expense.id}`}
+                                                class="text-xs font-semibold text-primary hover:underline"
+                                                >Detail</Link
+                                            >
+                                        </td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    </div>
+                    <Pagination paginator={expenses} noun="biaya" />
+                {/if}
+            </Panel>
+        </div>
+
+        <Panel
+            title="Catat kewajiban biaya"
+            description="Biaya yang belum dibayar tidak dihitung sebagai kas keluar."
+        >
+            <Form action="/owner/expenses" method="post" class="space-y-4">
+                {#snippet children({ errors, processing })}
+                    <div class="space-y-1.5">
+                        <label for="property_id" class="field-label"
+                            >Properti
+                            <span class="text-destructive">*</span></label
+                        >
+                        <select id="property_id" name="property_id" required>
+                            <option value="">Pilih properti</option>
+                            {#each properties as property (property.id)}
+                                <option value={property.id}
+                                    >{property.name}</option
+                                >
+                            {/each}
+                        </select>
+                        {#if errors.property_id}
+                            <p class="text-xs font-medium text-destructive"
+                                >{errors.property_id}</p
+                            >
+                        {/if}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="room_id" class="field-label"
+                            >Kamar (opsional)</label
+                        >
+                        <select id="room_id" name="room_id">
+                            <option value="">Area umum / tanpa kamar</option>
+                            {#each properties as property (property.id)}
+                                <optgroup label={property.name}>
+                                    {#each property.rooms as room (room.id)}
+                                        <option value={room.id}
+                                            >{room.code}</option
+                                        >
+                                    {/each}
+                                </optgroup>
+                            {/each}
+                        </select>
+                        {#if errors.room_id}
+                            <p class="text-xs font-medium text-destructive"
+                                >{errors.room_id}</p
+                            >
+                        {/if}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="kind" class="field-label"
+                            >Jenis biaya
+                            <span class="text-destructive">*</span></label
+                        >
+                        <select id="kind" name="kind" required>
+                            <option value="operational">Operasional</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                        {#if errors.kind}
+                            <p class="text-xs font-medium text-destructive"
+                                >{errors.kind}</p
+                            >
+                        {/if}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="category" class="field-label"
+                            >Kategori
+                            <span class="text-destructive">*</span></label
+                        >
+                        <Input
+                            id="category"
+                            name="category"
+                            maxlength={100}
+                            required
+                            placeholder="Contoh: internet, listrik, perbaikan AC"
+                        />
+                        {#if errors.category}
+                            <p class="text-xs font-medium text-destructive"
+                                >{errors.category}</p
+                            >
+                        {/if}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="amount_due_rupiah" class="field-label"
+                            >Jumlah kewajiban (Rp)
+                            <span class="text-destructive">*</span></label
+                        >
+                        <Input
+                            id="amount_due_rupiah"
+                            name="amount_due_rupiah"
+                            type="number"
+                            min="1"
+                            step="1"
+                            required
+                        />
+                        {#if errors.amount_due_rupiah}
+                            <p class="text-xs font-medium text-destructive"
+                                >{errors.amount_due_rupiah}</p
+                            >
+                        {/if}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="incurred_on" class="field-label"
+                            >Tanggal biaya
+                            <span class="text-destructive">*</span></label
+                        >
+                        <Input
+                            id="incurred_on"
+                            name="incurred_on"
+                            type="date"
+                            required
+                        />
+                        {#if errors.incurred_on}
+                            <p class="text-xs font-medium text-destructive"
+                                >{errors.incurred_on}</p
+                            >
+                        {/if}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="description" class="field-label"
+                            >Keterangan
+                            <span class="text-destructive">*</span></label
+                        >
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows={3}
+                            maxlength="2000"
+                            required
+                            placeholder="Rincian singkat biaya"
+                        ></textarea>
+                        {#if errors.description}
+                            <p class="text-xs font-medium text-destructive"
+                                >{errors.description}</p
+                            >
+                        {/if}
+                    </div>
+                    {#if errors.expense}
+                        <p class="text-xs font-medium text-destructive"
+                            >{errors.expense}</p
+                        >
+                    {/if}
+                    <div class="flex justify-end border-t border-border/60 pt-4">
+                        <Button type="submit" disabled={processing}>
+                            {processing ? 'Menyimpan…' : 'Simpan biaya'}
+                        </Button>
+                    </div>
+                {/snippet}
+            </Form>
+        </Panel>
+    </div>
 </main>

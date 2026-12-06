@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Room;
-use App\Support\BookingService;
-use App\Support\RoomPriceService;
-use App\Support\TenancyService;
-use App\Support\TenantContext;
+use App\Services\BookingService;
+use App\Services\RoomPriceService;
+use App\Services\TenancyService;
+use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +43,7 @@ class BookingController extends Controller
 
         return Inertia::render('Owner/Bookings/Index', [
             'bookings' => $bookings,
+            'properties' => $tenant->properties()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'filters' => [
                 'status' => $filters['status'] ?? '',
                 'property_id' => $filters['property_id'] ?? '',
@@ -61,9 +62,10 @@ class BookingController extends Controller
             'planned_start_date' => ['nullable', 'date_format:Y-m-d'],
             'planned_end_exclusive' => ['nullable', 'date_format:Y-m-d'],
         ]);
+        $priceDate = $initial['planned_start_date'] ?? CarbonImmutable::today('Asia/Jakarta')->toDateString();
         $properties = $tenant->properties()
             ->where('status', 'active')
-            ->with(['rooms' => fn ($query) => $query->where('operational_status', 'rentable')->whereNull('archived_at')->orderBy('code')])
+            ->with(['rooms' => fn ($query) => $query->with('roomType')->where('operational_status', 'rentable')->whereNull('archived_at')->orderBy('code')])
             ->orderBy('name')
             ->get(['id', 'name'])
             ->map(fn ($property) => [
@@ -73,6 +75,7 @@ class BookingController extends Controller
                     'id' => $room->id,
                     'code' => $room->code,
                     'operational_status' => $room->operational_status,
+                    'price' => $prices->resolveForRoom($room, $priceDate),
                 ])->values(),
             ]);
         $catalogPrice = null;

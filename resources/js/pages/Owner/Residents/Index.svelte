@@ -8,53 +8,226 @@
 
 <script lang="ts">
     import { Form, Link } from '@inertiajs/svelte';
+    import MessageCircle from '@lucide/svelte/icons/message-circle';
+    import Plus from '@lucide/svelte/icons/plus';
+    import Search from '@lucide/svelte/icons/search';
+    import UsersRound from '@lucide/svelte/icons/users-round';
     import AppHead from '@/components/AppHead.svelte';
+    import EmptyState from '@/components/EmptyState.svelte';
+    import LinkButton from '@/components/LinkButton.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Pagination from '@/components/Pagination.svelte';
+    import Panel from '@/components/Panel.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
+    import { getInitials } from '@/lib/initials';
+    import { whatsappUrl } from '@/lib/format';
 
-    type Resident = { id: number; full_name: string; whatsapp_number: string; contact_info: string | null; archived_at: string | null; tenancies_count: number };
-    type PaginationLink = { url: string | null; label: string; active: boolean };
+    type Resident = {
+        id: number;
+        full_name: string;
+        whatsapp_number: string;
+        contact_info: string | null;
+        archived_at: string | null;
+        tenancies_count: number;
+    };
 
     let {
         residents,
         filters,
     }: {
-        residents: { data: Resident[]; links: PaginationLink[]; from: number | null; to: number | null; total: number };
+        residents: {
+            data: Resident[];
+            links: { url: string | null; label: string; active: boolean }[];
+            from: number | null;
+            to: number | null;
+            total: number;
+        };
         filters: { search: string; include_archived: boolean };
     } = $props();
+
+    const hasFilters = $derived(
+        Boolean(filters.search || filters.include_archived),
+    );
 </script>
 
 <AppHead title="Penyewa" />
 
-<main class="space-y-6 p-4 md:p-8">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-2"><p class="text-sm font-medium text-muted-foreground">Manajemen</p><h1 class="text-3xl font-semibold tracking-tight">Penyewa</h1><p class="text-sm text-muted-foreground">Simpan kontak penyewa untuk mengelola booking dan masa sewa.</p></div>
-        <Link href="/owner/residents/create" class="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Tambah penyewa</Link>
-    </header>
+<main class="page-container">
+    <PageHeader
+        eyebrow="Data kost"
+        title="Penyewa"
+        description="Simpan kontak penyewa untuk mengelola booking dan masa sewa. Penyewa tidak memerlukan akun aplikasi."
+    >
+        <LinkButton href="/owner/residents/create">
+            <Plus class="size-4" />
+            Tambah penyewa
+        </LinkButton>
+    </PageHeader>
 
-    <Form action="/owner/residents" method="get" class="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+    <Form
+        action="/owner/residents"
+        method="get"
+        class="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-end"
+    >
         {#snippet children({ processing })}
-            <div class="space-y-1"><label for="search" class="text-sm font-medium">Cari nama atau WhatsApp</label><Input id="search" name="search" value={filters.search} placeholder="Nama atau nomor kontak" /></div>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="include_archived" value="1" checked={filters.include_archived} class="size-4 rounded border" />Tampilkan arsip</label>
-            <Button type="submit" disabled={processing}>Terapkan</Button>
+            <div class="space-y-1.5">
+                <label for="search" class="field-label">Cari penyewa</label>
+                <div class="relative">
+                    <Search
+                        class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
+                        id="search"
+                        name="search"
+                        value={filters.search}
+                        placeholder="Nama atau nomor WhatsApp"
+                        class="pl-9"
+                    />
+                </div>
+            </div>
+            <label
+                class="flex h-10 items-center gap-2.5 text-sm font-medium text-muted-foreground"
+            >
+                <input
+                    type="checkbox"
+                    name="include_archived"
+                    value="1"
+                    checked={filters.include_archived}
+                    class="size-4 rounded border-input"
+                />
+                Tampilkan arsip
+            </label>
+            <div class="flex gap-2">
+                <Button type="submit" disabled={processing}>Terapkan</Button>
+                {#if hasFilters}
+                    <Link
+                        href="/owner/residents"
+                        class="inline-flex h-10 items-center rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+                        >Reset</Link
+                    >
+                {/if}
+            </div>
         {/snippet}
     </Form>
 
-    <section class="overflow-hidden rounded-xl border bg-card shadow-sm" aria-label="Daftar penyewa">
+    <Panel
+        title="Daftar penyewa"
+        description={`${residents.total} kontak penyewa`}
+        flush
+    >
         {#if residents.data.length === 0}
-            <div class="p-10 text-center"><h2 class="font-medium">Belum ada penyewa</h2><p class="mt-1 text-sm text-muted-foreground">Tambahkan kontak penyewa untuk mulai mencatat booking atau check-in.</p></div>
+            <EmptyState
+                icon={UsersRound}
+                title={hasFilters
+                    ? 'Tidak ada penyewa yang cocok'
+                    : 'Belum ada penyewa'}
+                description={hasFilters
+                    ? 'Coba ubah kata kunci atau tampilkan arsip.'
+                    : 'Tambahkan kontak penyewa untuk mulai mencatat booking atau check-in.'}
+            >
+                {#if hasFilters}
+                    <LinkButton href="/owner/residents" variant="outline"
+                        >Hapus filter</LinkButton
+                    >
+                {:else}
+                    <LinkButton href="/owner/residents/create"
+                        >Tambah penyewa</LinkButton
+                    >
+                {/if}
+            </EmptyState>
         {:else}
-            <div class="overflow-x-auto"><table class="w-full min-w-[42rem] text-left text-sm">
-                <thead class="border-b bg-muted/40 text-muted-foreground"><tr><th class="px-5 py-3 font-medium">Nama</th><th class="px-5 py-3 font-medium">WhatsApp</th><th class="px-5 py-3 font-medium">Masa sewa</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3 text-right font-medium">Aksi</th></tr></thead>
-                <tbody class="divide-y">{#each residents.data as resident (resident.id)}<tr>
-                    <td class="px-5 py-4 font-medium"><Link href={`/owner/residents/${resident.id}`} class="underline-offset-4 hover:underline">{resident.full_name}</Link></td>
-                    <td class="px-5 py-4"><a href={`https://wa.me/${resident.whatsapp_number.replace(/\D/g, '')}`} class="text-primary underline-offset-4 hover:underline">{resident.whatsapp_number}</a></td>
-                    <td class="px-5 py-4">{resident.tenancies_count}</td>
-                    <td class="px-5 py-4"><span class="rounded-full border px-2.5 py-1 text-xs">{resident.archived_at ? 'Diarsipkan' : 'Aktif'}</span></td>
-                    <td class="px-5 py-4 text-right"><Link href={`/owner/residents/${resident.id}`} class="text-primary underline-offset-4 hover:underline">Lihat detail</Link></td>
-                </tr>{/each}</tbody>
-            </table></div>
-            <footer class="flex flex-wrap items-center justify-between gap-4 border-t px-5 py-4 text-sm"><p class="text-muted-foreground">Menampilkan {residents.from ?? 0}–{residents.to ?? 0} dari {residents.total} penyewa</p><nav aria-label="Navigasi halaman" class="flex flex-wrap gap-1">{#each residents.links as link, index (index)}{#if link.url}<Link href={link.url} class={`rounded border px-3 py-1.5 ${link.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{link.label}</Link>{:else}<span class="rounded border px-3 py-1.5 text-muted-foreground">{link.label}</span>{/if}{/each}</nav></footer>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[44rem] text-left text-sm">
+                    <thead
+                        class="border-b bg-muted/40 text-[0.6875rem] tracking-wider text-muted-foreground uppercase"
+                    >
+                        <tr>
+                            <th class="px-5 py-3 font-semibold">Penyewa</th>
+                            <th class="px-5 py-3 font-semibold">WhatsApp</th>
+                            <th class="px-5 py-3 font-semibold">Masa sewa</th>
+                            <th class="px-5 py-3 font-semibold">Status</th>
+                            <th class="px-5 py-3 text-right font-semibold"
+                                >Aksi</th
+                            >
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border/60">
+                        {#each residents.data as resident (resident.id)}
+                            <tr class="transition-colors hover:bg-muted/30">
+                                <td class="px-5 py-3.5">
+                                    <div class="flex items-center gap-3">
+                                        <span
+                                            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+                                            >{getInitials(
+                                                resident.full_name,
+                                            )}</span
+                                        >
+                                        <div class="min-w-0">
+                                            <Link
+                                                href={`/owner/residents/${resident.id}`}
+                                                class="block truncate font-semibold hover:text-primary"
+                                                >{resident.full_name}</Link
+                                            >
+                                            <p
+                                                class="truncate text-xs text-muted-foreground"
+                                            >
+                                                {resident.contact_info ??
+                                                    'Tidak ada kontak tambahan'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    <a
+                                        href={whatsappUrl(
+                                            resident.whatsapp_number,
+                                        )}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        class="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                                    >
+                                        <MessageCircle class="size-3.5" />
+                                        {resident.whatsapp_number}
+                                    </a>
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    <span class="font-semibold"
+                                        >{resident.tenancies_count}</span
+                                    >
+                                    <span class="text-xs text-muted-foreground"
+                                        > masa sewa</span
+                                    >
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold {resident.archived_at
+                                            ? 'bg-muted/60 text-muted-foreground'
+                                            : 'border-emerald-600/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}"
+                                    >
+                                        <span
+                                            class="size-1.5 rounded-full {resident.archived_at
+                                                ? 'bg-muted-foreground/50'
+                                                : 'bg-emerald-500'}"
+                                        ></span>
+                                        {resident.archived_at
+                                            ? 'Diarsipkan'
+                                            : 'Aktif'}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3.5 text-right">
+                                    <Link
+                                        href={`/owner/residents/${resident.id}`}
+                                        class="text-xs font-semibold text-primary hover:underline"
+                                        >Detail</Link
+                                    >
+                                </td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </div>
+            <Pagination paginator={residents} noun="penyewa" />
         {/if}
-    </section>
+    </Panel>
 </main>

@@ -1,7 +1,8 @@
 <script module lang="ts">
     export const layout = {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
+        title: 'Lupa kata sandi',
+        description:
+            'Masukkan email akun Anda. Kami akan mengirim tautan untuk mengatur ulang kata sandi.',
     };
 </script>
 
@@ -24,10 +25,13 @@
     } = $props();
 </script>
 
-<AppHead title="Forgot password" />
+<AppHead title="Lupa kata sandi" />
 
 {#if status}
-    <div class="mb-4 text-center text-sm font-medium text-green-600">
+    <div
+        class="mb-5 rounded-lg border border-emerald-600/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300"
+        role="status"
+    >
         {status}
     </div>
 {/if}
@@ -35,19 +39,19 @@
 <div class="space-y-6">
     <Form {...email.form()}>
         {#snippet children({ errors, processing })}
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+            <div class="grid gap-1.5">
+                <Label for="email">Alamat email</Label>
                 <Input
                     id="email"
                     type="email"
                     name="email"
-                    autocomplete="off"
-                    placeholder="email@example.com"
+                    autocomplete="email"
+                    placeholder="nama@email.com"
                 />
                 <InputError message={errors.email} />
             </div>
 
-            <div class="my-6 flex items-center justify-start">
+            <div class="mt-6">
                 <Button
                     type="submit"
                     class="w-full"
@@ -55,14 +59,16 @@
                     data-test="email-password-reset-link-button"
                 >
                     {#if processing}<Spinner />{/if}
-                    Email password reset link
+                    Kirim tautan atur ulang
                 </Button>
             </div>
         {/snippet}
     </Form>
 
-    <div class="space-x-1 text-center text-sm text-muted-foreground">
-        <span>Or, return to</span>
-        <TextLink href={login()}>log in</TextLink>
+    <div
+        class="border-t border-border/60 pt-5 text-center text-sm text-muted-foreground"
+    >
+        <span>Ingat kata sandi?</span>
+        <TextLink href={login()}>Kembali masuk</TextLink>
     </div>
 </div>

@@ -1,9 +1,7 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
-    import Heading from '@/components/Heading.svelte';
-    import { Button } from '@/components/ui/button';
-    import { Separator } from '@/components/ui/separator';
+    import PageHeader from '@/components/PageHeader.svelte';
     import { currentUrlState } from '@/lib/currentUrl.svelte';
     import { toUrl } from '@/lib/utils';
     import { edit as editAppearance } from '@/routes/appearance';
@@ -19,15 +17,15 @@
 
     const sidebarNavItems: NavItem[] = [
         {
-            title: 'Profile',
+            title: 'Profil',
             href: editProfile(),
         },
         {
-            title: 'Security',
+            title: 'Keamanan',
             href: editSecurity(),
         },
         {
-            title: 'Appearance',
+            title: 'Tampilan',
             href: editAppearance(),
         },
     ];
@@ -35,45 +33,39 @@
     const url = currentUrlState();
 </script>
 
-<div class="px-4 py-6">
-    <Heading
-        title="Settings"
-        description="Manage your profile and account settings"
+<main class="page-container max-w-5xl">
+    <PageHeader
+        eyebrow="Akun"
+        title="Pengaturan"
+        description="Kelola profil, kata sandi, dan preferensi tampilan akun Anda."
     />
 
-    <div class="flex flex-col lg:flex-row lg:space-x-12">
-        <aside class="w-full max-w-xl lg:w-48">
+    <div class="flex flex-col gap-6 lg:flex-row lg:gap-10">
+        <aside class="w-full lg:w-48 lg:shrink-0">
             <nav
-                class="flex flex-col space-y-1 space-x-0"
-                aria-label="Settings"
+                class="flex gap-1 overflow-x-auto lg:flex-col"
+                aria-label="Navigasi pengaturan"
             >
                 {#each sidebarNavItems as item (toUrl(item.href))}
-                    <Button
-                        variant="ghost"
-                        class="w-full justify-start {url.isCurrentUrl(
-                            item.href,
-                            url.currentUrl,
-                        )
-                            ? 'bg-muted'
-                            : ''}"
-                        asChild
+                    {@const active = url.isCurrentUrl(
+                        item.href,
+                        url.currentUrl,
+                    )}
+                    <Link
+                        href={toUrl(item.href)}
+                        class={`inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${active
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-muted-foreground hover:bg-accent hover:text-foreground'}`}
+                        aria-current={active ? 'page' : undefined}
                     >
-                        {#snippet children(props)}
-                            <Link href={toUrl(item.href)} class={props.class}>
-                                {item.title}
-                            </Link>
-                        {/snippet}
-                    </Button>
+                        {item.title}
+                    </Link>
                 {/each}
             </nav>
         </aside>
 
-        <Separator class="my-6 lg:hidden" />
-
-        <div class="flex-1 md:max-w-2xl">
-            <section class="max-w-xl space-y-12">
-                {@render children?.()}
-            </section>
+        <div class="min-w-0 flex-1">
+            {@render children?.()}
         </div>
     </div>
-</div>
+</main>

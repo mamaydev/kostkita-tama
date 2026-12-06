@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
 use App\Models\Room;
-use App\Support\RoomAvailabilityService;
-use App\Support\RoomPriceService;
-use App\Support\TenantContext;
+use App\Services\RoomAvailabilityService;
+use App\Services\RoomPriceService;
+use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

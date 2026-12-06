@@ -1,7 +1,6 @@
 <script module lang="ts">
     export const layout = {
         breadcrumbs: [
-            { title: 'Dasbor', href: '/owner' },
             { title: 'Properti', href: '/owner/properties' },
         ],
     };
@@ -9,89 +8,192 @@
 
 <script lang="ts">
     import { Form, Link } from '@inertiajs/svelte';
+    import Building2 from '@lucide/svelte/icons/building-2';
+    import DoorOpen from '@lucide/svelte/icons/door-open';
+    import MapPin from '@lucide/svelte/icons/map-pin';
+    import Plus from '@lucide/svelte/icons/plus';
+    import Search from '@lucide/svelte/icons/search';
     import AppHead from '@/components/AppHead.svelte';
-    import InputError from '@/components/InputError.svelte';
+    import EmptyState from '@/components/EmptyState.svelte';
+    import LinkButton from '@/components/LinkButton.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Pagination from '@/components/Pagination.svelte';
+    import Panel from '@/components/Panel.svelte';
+    import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
 
-    type Property = { id: number; name: string; address: string | null; status: 'active' | 'archived'; archived_at: string | null };
-    type PaginationLink = { url: string | null; label: string; active: boolean };
+    type Property = {
+        id: number;
+        name: string;
+        address: string | null;
+        status: 'active' | 'archived';
+        archived_at: string | null;
+        rooms_count?: number;
+        room_types_count?: number;
+    };
 
     let {
         properties,
         filters,
     }: {
-        properties: { data: Property[]; links: PaginationLink[]; from: number | null; to: number | null; total: number };
+        properties: {
+            data: Property[];
+            links: { url: string | null; label: string; active: boolean }[];
+            from: number | null;
+            to: number | null;
+            total: number;
+        };
         filters: { q: string; status: string };
     } = $props();
+
+    const hasFilters = $derived(Boolean(filters.q || filters.status));
 </script>
 
 <AppHead title="Properti" />
 
-<main class="space-y-6 p-4 md:p-8">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-2">
-            <p class="text-sm font-medium text-muted-foreground">Manajemen</p>
-            <h1 class="text-3xl font-semibold tracking-tight">Properti</h1>
-            <p class="text-sm text-muted-foreground">Daftar properti dalam tenant milikmu.</p>
-        </div>
-        <Link href="/owner/properties/create" class="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Tambah properti</Link>
-    </header>
+<main class="page-container">
+    <PageHeader
+        eyebrow="Data kost"
+        title="Properti"
+        description="Kelola properti, kamar, tipe kamar, dan tarif. Pengarsipan menyimpan histori dan tidak menghapus data."
+    >
+        <LinkButton href="/owner/properties/create">
+            <Plus class="size-4" />
+            Tambah properti
+        </LinkButton>
+    </PageHeader>
 
-    <Form action="/owner/properties" method="get" class="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_12rem_auto]">
-        {#snippet children({ errors, processing })}
-            <div class="space-y-1">
-                <label for="q" class="text-sm font-medium">Cari nama atau alamat</label>
-                <Input id="q" name="q" value={filters.q} placeholder="Contoh: Kost Melati" />
-                <InputError message={errors.q} />
+    <Form
+        action="/owner/properties"
+        method="get"
+        class="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_13rem_auto_auto] lg:items-end"
+    >
+        {#snippet children({ processing })}
+            <div class="space-y-1.5">
+                <label for="q" class="field-label">Cari properti</label>
+                <div class="relative">
+                    <Search
+                        class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
+                        id="q"
+                        name="q"
+                        value={filters.q}
+                        placeholder="Nama atau alamat"
+                        class="pl-9"
+                    />
+                </div>
             </div>
-            <div class="space-y-1">
-                <label for="status" class="text-sm font-medium">Status</label>
-                <select id="status" name="status" value={filters.status} class="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <div class="space-y-1.5">
+                <label for="status" class="field-label">Status</label>
+                <select id="status" name="status" value={filters.status}>
                     <option value="">Semua status</option>
                     <option value="active">Aktif</option>
                     <option value="archived">Diarsipkan</option>
                 </select>
-                <InputError message={errors.status} />
             </div>
-            <div class="flex items-end"><Button type="submit" disabled={processing}>Terapkan</Button></div>
+            <Button type="submit" disabled={processing}>Terapkan</Button>
+            {#if hasFilters}
+                <Link
+                    href="/owner/properties"
+                    class="inline-flex h-10 items-center justify-center rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >Reset</Link
+                >
+            {/if}
         {/snippet}
     </Form>
 
-    <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+    <Panel
+        title="Daftar properti"
+        description={`${properties.total} properti dalam tenant`}
+        flush
+    >
         {#if properties.data.length === 0}
-            <div class="p-10 text-center">
-                <h2 class="font-medium">{filters.q || filters.status ? 'Tidak ada properti yang cocok' : 'Belum ada properti'}</h2>
-                <p class="mt-1 text-sm text-muted-foreground">{filters.q || filters.status ? 'Coba ubah kata kunci atau filter status.' : 'Tambahkan properti pertama untuk memulai.'}</p>
-            </div>
+            <EmptyState
+                icon={Building2}
+                title={hasFilters
+                    ? 'Tidak ada properti yang cocok'
+                    : 'Belum ada properti'}
+                description={hasFilters
+                    ? 'Coba ubah kata kunci atau filter status.'
+                    : 'Tambahkan properti pertama untuk mulai menyiapkan kamar dan tarif.'}
+            >
+                {#if hasFilters}
+                    <LinkButton href="/owner/properties" variant="outline"
+                        >Hapus filter</LinkButton
+                    >
+                {:else}
+                    <LinkButton href="/owner/properties/create"
+                        >Tambah properti</LinkButton
+                    >
+                {/if}
+            </EmptyState>
         {:else}
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[36rem] text-left text-sm">
-                    <thead class="border-b bg-muted/40 text-muted-foreground"><tr><th class="px-5 py-3 font-medium">Nama</th><th class="px-5 py-3 font-medium">Alamat</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3 text-right font-medium">Aksi</th></tr></thead>
-                    <tbody class="divide-y">
-                        {#each properties.data as property (property.id)}
-                            <tr>
-                                <td class="px-5 py-4 font-medium"><Link href={`/owner/properties/${property.id}`} class="underline-offset-4 hover:underline">{property.name}</Link></td>
-                                <td class="px-5 py-4 text-muted-foreground">{property.address || '—'}</td>
-                                <td class="px-5 py-4"><span class="rounded-full border px-2.5 py-1 text-xs">{property.status === 'active' ? 'Aktif' : 'Diarsipkan'}</span></td>
-                                <td class="px-5 py-4 text-right"><Link href={`/owner/properties/${property.id}`} class="text-primary underline-offset-4 hover:underline">Lihat detail</Link></td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
+            <div class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
+                {#each properties.data as property (property.id)}
+                    <article
+                        class="group flex flex-col rounded-xl border bg-card p-4 transition-all hover:border-primary/30 hover:shadow-md"
+                    >
+                        <div class="flex items-start justify-between gap-3">
+                            <span
+                                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                            >
+                                <Building2 class="size-5" />
+                            </span>
+                            <StatusBadge status={property.status} />
+                        </div>
+                        <h3 class="mt-3 text-base font-bold">
+                            <Link
+                                href={`/owner/properties/${property.id}`}
+                                class="hover:text-primary"
+                                >{property.name}</Link
+                            >
+                        </h3>
+                        <p
+                            class="mt-1 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground"
+                        >
+                            <MapPin class="mt-0.5 size-3.5 shrink-0" />
+                            {property.address ?? 'Alamat belum diisi'}
+                        </p>
+                        <div
+                            class="mt-3 flex items-center gap-4 border-t border-border/60 pt-3 text-xs text-muted-foreground"
+                        >
+                            <span class="inline-flex items-center gap-1.5">
+                                <DoorOpen class="size-3.5" />
+                                <span class="font-semibold text-foreground"
+                                    >{property.rooms_count ?? 0}</span
+                                >
+                                kamar
+                            </span>
+                            <span
+                                ><span class="font-semibold text-foreground"
+                                    >{property.room_types_count ?? 0}</span
+                                >
+                                tipe</span
+                            >
+                        </div>
+                        <div class="mt-3 flex items-center gap-3 text-xs font-semibold">
+                            <Link
+                                href={`/owner/properties/${property.id}`}
+                                class="text-primary hover:underline"
+                                >Detail</Link
+                            >
+                            <Link
+                                href={`/owner/properties/${property.id}/rooms`}
+                                class="text-muted-foreground hover:text-foreground"
+                                >Kamar</Link
+                            >
+                            <Link
+                                href={`/owner/properties/${property.id}/room-types`}
+                                class="text-muted-foreground hover:text-foreground"
+                                >Tipe & tarif</Link
+                            >
+                        </div>
+                    </article>
+                {/each}
             </div>
-            <footer class="flex flex-wrap items-center justify-between gap-4 border-t px-5 py-4 text-sm">
-                <p class="text-muted-foreground">Menampilkan {properties.from ?? 0}–{properties.to ?? 0} dari {properties.total} properti</p>
-                <nav aria-label="Navigasi halaman" class="flex flex-wrap gap-1">
-                    {#each properties.links as link, index (index)}
-                        {#if link.url}
-                            <Link href={link.url} class={`rounded border px-3 py-1.5 ${link.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{link.label}</Link>
-                        {:else}
-                            <span class="rounded border px-3 py-1.5 text-muted-foreground">{link.label}</span>
-                        {/if}
-                    {/each}
-                </nav>
-            </footer>
+            <Pagination paginator={properties} noun="properti" />
         {/if}
-    </section>
+    </Panel>
 </main>

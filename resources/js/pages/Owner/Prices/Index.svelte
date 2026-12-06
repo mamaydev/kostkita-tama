@@ -9,7 +9,14 @@
 
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
+    import Plus from '@lucide/svelte/icons/plus';
+    import Tag from '@lucide/svelte/icons/tag';
     import AppHead from '@/components/AppHead.svelte';
+    import EmptyState from '@/components/EmptyState.svelte';
+    import LinkButton from '@/components/LinkButton.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Panel from '@/components/Panel.svelte';
+    import { formatDate, formatRupiah } from '@/lib/format';
 
     type Price = {
         id: number;
@@ -33,48 +40,137 @@
         target: { type: 'room' | 'room_type'; id: number; label: string };
         listUrl: string;
         createUrl: string;
-        price: { monthly_rent_rupiah: number; source: 'room' | 'room_type'; effective_from: string; effective_until_exclusive: string | null } | null;
+        price: {
+            monthly_rent_rupiah: number;
+            source: 'room' | 'room_type';
+            effective_from: string;
+            effective_until_exclusive: string | null;
+        } | null;
         prices: Price[];
         effectiveOn: string;
     } = $props();
-
-    const rupiah = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
-    const date = (value: string) => new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' }).format(new Date(`${value}T00:00:00+07:00`));
 </script>
 
 <AppHead title="Riwayat tarif" />
 
-<main class="space-y-6 p-4 md:p-8">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-2"><p class="text-sm font-medium text-muted-foreground">{target.label}</p><h1 class="text-3xl font-semibold tracking-tight">Riwayat tarif bulanan</h1><p class="text-sm text-muted-foreground">Periode tarif memakai tanggal akhir inklusif dan disimpan sebagai riwayat.</p></div>
-        <div class="flex gap-2"><Link href={listUrl} class="inline-flex rounded-md border px-4 py-2 text-sm">Kembali</Link><Link href={createUrl} class="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Tambah tarif</Link></div>
-    </header>
+<main class="page-container max-w-5xl">
+    <PageHeader
+        eyebrow={target.label}
+        title="Riwayat tarif bulanan"
+        description="Periode tarif memakai tanggal akhir inklusif dan disimpan sebagai riwayat."
+    >
+        <LinkButton href={listUrl} variant="outline">Kembali</LinkButton>
+        <LinkButton href={createUrl}>
+            <Plus class="size-4" />
+            Tambah tarif
+        </LinkButton>
+    </PageHeader>
 
-    <section class="rounded-xl border bg-card p-5 shadow-sm">
-        <p class="text-sm text-muted-foreground">Tarif yang digunakan untuk {date(effectiveOn)}</p>
-        {#if price}<p class="mt-2 text-2xl font-semibold">{rupiah(price.monthly_rent_rupiah)}</p><p class="mt-1 text-sm text-muted-foreground">{price.source === 'room' ? 'Override khusus kamar' : 'Tarif tipe kamar'} · mulai {date(price.effective_from)}</p>{:else}<p class="mt-2 text-sm">Belum ada tarif yang berlaku. Tarif kesepakatan dapat dimasukkan manual pada proses booking atau check-in.</p>{/if}
-    </section>
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start">
+        <Panel
+            title="Tarif aktif"
+            description={`Berlaku untuk ${formatDate(effectiveOn)}`}
+        >
+            {#if price}
+                <div class="flex items-start gap-3">
+                    <span
+                        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15"
+                    >
+                        <Tag class="size-5" />
+                    </span>
+                    <div>
+                        <p class="tabular text-2xl font-extrabold tracking-tight">
+                            {formatRupiah(price.monthly_rent_rupiah)}
+                        </p>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            {price.source === 'room'
+                                ? 'Override khusus kamar'
+                                : 'Tarif tipe kamar'}
+                            · mulai {formatDate(price.effective_from)}
+                        </p>
+                    </div>
+                </div>
+            {:else}
+                <p class="text-sm leading-6 text-muted-foreground">
+                    Belum ada tarif yang berlaku. Tarif kesepakatan dapat
+                    dimasukkan manual pada proses booking atau check-in.
+                </p>
+            {/if}
+        </Panel>
 
-    <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
-        {#if prices.length === 0}
-            <div class="p-10 text-center"><h2 class="font-medium">Belum ada tarif</h2><p class="mt-1 text-sm text-muted-foreground">Tambahkan tarif dengan tanggal mulai berlakunya.</p></div>
-        {:else}
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[44rem] text-left text-sm">
-                    <thead class="border-b bg-muted/40 text-muted-foreground"><tr><th class="px-5 py-3 font-medium">Tarif bulanan</th><th class="px-5 py-3 font-medium">Mulai berlaku</th><th class="px-5 py-3 font-medium">Akhir berlaku</th><th class="px-5 py-3 font-medium">Sumber</th><th class="px-5 py-3 text-right">Aksi</th></tr></thead>
-                    <tbody class="divide-y">
-                        {#each prices as item (item.id)}
+        <Panel
+            title="Periode tarif"
+            description={`${prices.length} periode tercatat`}
+            flush
+        >
+            {#if prices.length === 0}
+                <EmptyState
+                    icon={Tag}
+                    title="Belum ada tarif"
+                    description="Tambahkan tarif dengan tanggal mulai berlakunya."
+                >
+                    <LinkButton href={createUrl}>Tambah tarif</LinkButton>
+                </EmptyState>
+            {:else}
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[42rem] text-left text-sm">
+                        <thead
+                            class="border-b bg-muted/40 text-[0.6875rem] tracking-wider text-muted-foreground uppercase"
+                        >
                             <tr>
-                                <td class="px-5 py-4 font-medium">{rupiah(item.monthly_rent_rupiah)}</td>
-                                <td class="px-5 py-4">{date(item.effective_from)}</td>
-                                <td class="px-5 py-4">{item.effective_until_date ? date(item.effective_until_date) : 'Tidak ditentukan'}</td>
-                                <td class="px-5 py-4">{item.source === 'room' ? 'Kamar' : 'Tipe kamar'}</td>
-                                <td class="px-5 py-4 text-right"><Link href={`/owner/prices/${item.id}/edit`} class="text-primary underline-offset-4 hover:underline">Kelola periode</Link></td>
+                                <th class="px-5 py-3 font-semibold"
+                                    >Tarif bulanan</th
+                                >
+                                <th class="px-5 py-3 font-semibold"
+                                    >Mulai berlaku</th
+                                >
+                                <th class="px-5 py-3 font-semibold"
+                                    >Akhir berlaku</th
+                                >
+                                <th class="px-5 py-3 font-semibold">Sumber</th>
+                                <th class="px-5 py-3 text-right font-semibold"
+                                    >Aksi</th
+                                >
                             </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            </div>
-        {/if}
-    </section>
+                        </thead>
+                        <tbody class="divide-y divide-border/60">
+                            {#each prices as item (item.id)}
+                                <tr
+                                    class="transition-colors hover:bg-muted/30"
+                                >
+                                    <td
+                                        class="tabular px-5 py-3.5 font-semibold"
+                                    >
+                                        {formatRupiah(
+                                            item.monthly_rent_rupiah,
+                                        )}
+                                    </td>
+                                    <td class="px-5 py-3.5">
+                                        {formatDate(item.effective_from)}
+                                    </td>
+                                    <td class="px-5 py-3.5">
+                                        {item.effective_until_date
+                                            ? formatDate(item.effective_until_date)
+                                            : 'Tanpa tanggal akhir'}
+                                    </td>
+                                    <td class="px-5 py-3.5">
+                                        {item.source === 'room'
+                                            ? 'Kamar'
+                                            : 'Tipe kamar'}
+                                    </td>
+                                    <td class="px-5 py-3.5 text-right">
+                                        <Link
+                                            href={`/owner/prices/${item.id}/edit`}
+                                            class="text-xs font-semibold text-primary hover:underline"
+                                            >Kelola</Link
+                                        >
+                                    </td>
+                                </tr>
+                            {/each}
+                        </tbody>
+                    </table>
+                </div>
+            {/if}
+        </Panel>
+    </div>
 </main>

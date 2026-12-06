@@ -1,27 +1,273 @@
 <script module lang="ts">
-    export const layout = { breadcrumbs: [{ title: 'Penyewa', href: '/owner/residents' }, { title: 'Detail penyewa', href: '#' }] };
+    export const layout = {
+        breadcrumbs: [
+            { title: 'Penyewa', href: '/owner/residents' },
+            { title: 'Detail penyewa', href: '#' },
+        ],
+    };
 </script>
 
 <script lang="ts">
     import { Form, Link } from '@inertiajs/svelte';
+    import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+    import CalendarCheck2 from '@lucide/svelte/icons/calendar-check-2';
+    import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+    import Mail from '@lucide/svelte/icons/mail';
+    import MessageCircle from '@lucide/svelte/icons/message-circle';
+    import Pencil from '@lucide/svelte/icons/pencil';
+    import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
     import AppHead from '@/components/AppHead.svelte';
-    import InputError from '@/components/InputError.svelte';
+    import EmptyState from '@/components/EmptyState.svelte';
+    import LinkButton from '@/components/LinkButton.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import Panel from '@/components/Panel.svelte';
+    import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
+    import { formatDate, whatsappUrl } from '@/lib/format';
+    import { getInitials } from '@/lib/initials';
 
-    type Resident = { id: number; full_name: string; whatsapp_number: string; contact_info: string | null; notes: string | null; archived_at: string | null };
-    type Tenancy = { id: number; status: string; room_code: string; planned_start_date: string; planned_end_exclusive: string };
-    type Booking = { id: number; status: string; planned_start_date: string; planned_end_exclusive: string };
-    let { resident, tenancies, bookings }: { resident: Resident; tenancies: Tenancy[]; bookings: Booking[] } = $props();
+    type Resident = {
+        id: number;
+        full_name: string;
+        whatsapp_number: string;
+        contact_info: string | null;
+        notes: string | null;
+        archived_at: string | null;
+    };
+    type Tenancy = {
+        id: number;
+        status: string;
+        room_code: string;
+        planned_start_date: string;
+        planned_end_exclusive: string;
+    };
+    type Booking = {
+        id: number;
+        status: string;
+        planned_start_date: string;
+        planned_end_exclusive: string;
+    };
 
-    const statusLabel: Record<string, string> = { pending: 'Menunggu', confirmed: 'Dikonfirmasi', checked_in: 'Sudah check-in', cancelled: 'Dibatalkan', no_show: 'Tidak hadir', scheduled: 'Terjadwal', active: 'Aktif', completed: 'Selesai', terminated: 'Dihentikan' };
+    let {
+        resident,
+        tenancies,
+        bookings,
+    }: {
+        resident: Resident;
+        tenancies: Tenancy[];
+        bookings: Booking[];
+    } = $props();
 </script>
 
 <AppHead title={resident.full_name} />
-<main class="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-8">
-    <header class="flex flex-wrap items-start justify-between gap-4"><div class="space-y-2"><p class="text-sm font-medium text-muted-foreground">Kontak penyewa</p><h1 class="text-3xl font-semibold tracking-tight">{resident.full_name}</h1><p class="text-sm text-muted-foreground">{resident.archived_at ? 'Diarsipkan' : 'Aktif'}</p></div><div class="flex gap-2"><Link href="/owner/residents" class="inline-flex items-center rounded-md border px-4 py-2 text-sm">Daftar penyewa</Link>{#if !resident.archived_at}<Link href={`/owner/residents/${resident.id}/edit`} class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Ubah kontak</Link>{/if}</div></header>
-    <section class="grid gap-4 sm:grid-cols-2"><article class="rounded-xl border bg-card p-5 shadow-sm"><p class="text-sm text-muted-foreground">WhatsApp</p><a href={`https://wa.me/${resident.whatsapp_number.replace(/\D/g, '')}`} class="mt-2 inline-block font-medium text-primary underline-offset-4 hover:underline">{resident.whatsapp_number}</a></article><article class="rounded-xl border bg-card p-5 shadow-sm"><p class="text-sm text-muted-foreground">Kontak tambahan</p><p class="mt-2 font-medium">{resident.contact_info || '—'}</p></article></section>
-    <section class="rounded-xl border bg-card p-5 shadow-sm"><h2 class="font-semibold">Catatan</h2><p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{resident.notes || 'Belum ada catatan.'}</p></section>
-    <section class="space-y-3 rounded-xl border bg-card p-5 shadow-sm"><div><h2 class="font-semibold">Booking</h2><p class="text-sm text-muted-foreground">Riwayat booking penyewa.</p></div>{#if bookings.length === 0}<p class="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Belum ada booking.</p>{:else}<div class="overflow-x-auto"><table class="w-full min-w-[32rem] text-left text-sm"><thead class="border-b text-muted-foreground"><tr><th class="py-3 pr-3 font-medium">Periode</th><th class="py-3 pr-3 font-medium">Status</th><th class="py-3 text-right font-medium">Aksi</th></tr></thead><tbody class="divide-y">{#each bookings as booking (booking.id)}<tr><td class="py-3 pr-3">{booking.planned_start_date} – {booking.planned_end_exclusive}</td><td class="py-3 pr-3">{statusLabel[booking.status] ?? booking.status}</td><td class="py-3 text-right"><Link href={`/owner/bookings/${booking.id}`} class="text-primary underline-offset-4 hover:underline">Lihat</Link></td></tr>{/each}</tbody></table></div>{/if}</section>
-    <section class="space-y-3 rounded-xl border bg-card p-5 shadow-sm"><div><h2 class="font-semibold">Riwayat masa sewa</h2><p class="text-sm text-muted-foreground">Check-out menutup tenancy tanpa menghapus histori.</p></div>{#if tenancies.length === 0}<p class="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Belum ada masa sewa.</p>{:else}<div class="overflow-x-auto"><table class="w-full min-w-[38rem] text-left text-sm"><thead class="border-b text-muted-foreground"><tr><th class="py-3 pr-3 font-medium">Kamar</th><th class="py-3 pr-3 font-medium">Periode rencana</th><th class="py-3 pr-3 font-medium">Status</th><th class="py-3 text-right font-medium">Aksi</th></tr></thead><tbody class="divide-y">{#each tenancies as tenancy (tenancy.id)}<tr><td class="py-3 pr-3">{tenancy.room_code}</td><td class="py-3 pr-3">{tenancy.planned_start_date} – {tenancy.planned_end_exclusive}</td><td class="py-3 pr-3">{statusLabel[tenancy.status] ?? tenancy.status}</td><td class="py-3 text-right"><Link href={`/owner/tenancies/${tenancy.id}`} class="text-primary underline-offset-4 hover:underline">Lihat</Link></td></tr>{/each}</tbody></table></div>{/if}</section>
-    {#if !resident.archived_at}<section class="space-y-4 rounded-xl border border-amber-300/60 bg-card p-5 shadow-sm"><div><h2 class="font-semibold">Arsipkan penyewa</h2><p class="mt-1 text-sm text-muted-foreground">Data riwayat tetap tersimpan. Arsip hanya dapat dilakukan bila tidak ada alur aktif yang memerlukan kontak ini.</p></div><Form action={`/owner/residents/${resident.id}/archive`} method="post" class="space-y-3">{#snippet children({ errors, processing })}<label class="flex items-start gap-2 text-sm"><input type="checkbox" name="confirmation" value="1" required class="mt-0.5 size-4 rounded border" /><span>Saya memahami kontak ini akan diarsipkan.</span></label><InputError message={errors.archive} /><div class="flex justify-end"><Button type="submit" variant="destructive" disabled={processing}>{processing ? 'Mengarsipkan…' : 'Arsipkan penyewa'}</Button></div>{/snippet}</Form></section>{/if}
+
+<main class="page-container max-w-5xl">
+    <div>
+        <Link
+            href="/owner/residents"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+        >
+            <ArrowLeft class="size-3.5" />
+            Kembali ke daftar penyewa
+        </Link>
+    </div>
+
+    <PageHeader
+        eyebrow="Kontak penyewa"
+        title={resident.full_name}
+        description={resident.archived_at ? 'Kontak diarsipkan' : 'Kontak aktif'}
+    >
+        <span
+            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold {resident.archived_at
+                ? 'bg-muted/60 text-muted-foreground'
+                : 'border-emerald-600/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}"
+        >
+            <span
+                class="size-1.5 rounded-full {resident.archived_at
+                    ? 'bg-muted-foreground/50'
+                    : 'bg-emerald-500'}"
+            ></span>
+            {resident.archived_at ? 'Diarsipkan' : 'Aktif'}
+        </span>
+        {#if !resident.archived_at}
+            <LinkButton
+                href={`/owner/residents/${resident.id}/edit`}
+                variant="outline"
+            >
+                <Pencil class="size-4" />
+                Ubah kontak
+            </LinkButton>
+        {/if}
+    </PageHeader>
+
+    <section class="grid gap-5 md:grid-cols-[18rem_minmax(0,1fr)]">
+        <Panel>
+            <div class="flex flex-col items-center text-center">
+                <span
+                    class="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-xl font-extrabold text-primary"
+                    >{getInitials(resident.full_name)}</span
+                >
+                <h2 class="mt-3 font-bold">{resident.full_name}</h2>
+                <a
+                    href={whatsappUrl(resident.whatsapp_number)}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                >
+                    <MessageCircle class="size-4" />
+                    {resident.whatsapp_number}
+                </a>
+            </div>
+            <dl class="mt-5 space-y-3 border-t border-border/60 pt-4 text-sm">
+                <div>
+                    <dt
+                        class="text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase"
+                        >Kontak tambahan</dt
+                    >
+                    <dd class="mt-0.5 flex items-center gap-1.5 text-muted-foreground">
+                        <Mail class="size-3.5 shrink-0" />
+                        {resident.contact_info ?? 'Belum diisi'}
+                    </dd>
+                </div>
+                <div>
+                    <dt
+                        class="text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase"
+                        >Catatan</dt
+                    >
+                    <dd
+                        class="mt-0.5 leading-6 whitespace-pre-wrap text-muted-foreground"
+                        >{resident.notes ?? 'Belum ada catatan.'}</dd
+                    >
+                </div>
+            </dl>
+        </Panel>
+
+        <div class="space-y-5">
+            <Panel title="Booking" description="Riwayat booking penyewa." flush>
+                {#if bookings.length === 0}
+                    <EmptyState
+                        icon={CalendarCheck2}
+                        title="Belum ada booking"
+                        description="Booking baru untuk penyewa ini akan tampil di sini."
+                    />
+                {:else}
+                    <ul class="divide-y divide-border/60">
+                        {#each bookings as booking (booking.id)}
+                            <li>
+                                <Link
+                                    href={`/owner/bookings/${booking.id}`}
+                                    class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                                >
+                                    <div>
+                                        <p class="text-sm font-semibold">
+                                            Booking #{booking.id}
+                                        </p>
+                                        <p class="text-xs text-muted-foreground">
+                                            {formatDate(
+                                                booking.planned_start_date,
+                                            )} – {formatDate(
+                                                booking.planned_end_exclusive,
+                                            )}
+                                        </p>
+                                    </div>
+                                    <StatusBadge status={booking.status} />
+                                </Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </Panel>
+
+            <Panel
+                title="Riwayat masa sewa"
+                description="Check-out menutup masa sewa tanpa menghapus histori."
+                flush
+            >
+                {#if tenancies.length === 0}
+                    <EmptyState
+                        icon={CalendarClock}
+                        title="Belum ada masa sewa"
+                        description="Masa sewa aktif maupun selesai akan tampil di sini."
+                    />
+                {:else}
+                    <ul class="divide-y divide-border/60">
+                        {#each tenancies as tenancy (tenancy.id)}
+                            <li>
+                                <Link
+                                    href={`/owner/tenancies/${tenancy.id}`}
+                                    class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/30"
+                                >
+                                    <div>
+                                        <p class="text-sm font-semibold">
+                                            Kamar {tenancy.room_code}
+                                        </p>
+                                        <p class="text-xs text-muted-foreground">
+                                            {formatDate(
+                                                tenancy.planned_start_date,
+                                            )} – {formatDate(
+                                                tenancy.planned_end_exclusive,
+                                            )}
+                                        </p>
+                                    </div>
+                                    <StatusBadge status={tenancy.status} />
+                                </Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </Panel>
+        </div>
+    </section>
+
+    {#if !resident.archived_at}
+        <Panel
+            class="border-amber-600/25"
+            title="Arsipkan penyewa"
+            description="Data riwayat tetap tersimpan. Arsip hanya dapat dilakukan bila tidak ada alur aktif yang memerlukan kontak ini."
+        >
+            <div
+                class="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-600/20 bg-amber-500/8 p-3 text-xs leading-5 text-amber-800 dark:text-amber-300"
+            >
+                <TriangleAlert class="mt-0.5 size-4 shrink-0" />
+                <p>
+                    Penyewa yang diarsipkan tidak muncul pada pilihan booking
+                    atau check-in baru.
+                </p>
+            </div>
+            <Form
+                action={`/owner/residents/${resident.id}/archive`}
+                method="post"
+                class="space-y-3"
+            >
+                {#snippet children({ errors, processing })}
+                    <label class="flex items-start gap-2.5 text-sm">
+                        <input
+                            type="checkbox"
+                            name="confirmation"
+                            value="1"
+                            required
+                            class="mt-0.5 size-4 rounded border-input"
+                        />
+                        <span
+                            >Saya memahami kontak ini akan diarsipkan.</span
+                        >
+                    </label>
+                    {#if errors.confirmation || errors.archive}
+                        <p class="text-xs font-medium text-destructive">
+                            {errors.confirmation ?? errors.archive}
+                        </p>
+                    {/if}
+                    <div class="flex justify-end">
+                        <Button
+                            type="submit"
+                            variant="destructive"
+                            disabled={processing}
+                        >
+                            {processing ? 'Mengarsipkan…' : 'Arsipkan penyewa'}
+                        </Button>
+                    </div>
+                {/snippet}
+            </Form>
+        </Panel>
+    {/if}
 </main>

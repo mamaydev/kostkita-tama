@@ -1,8 +1,8 @@
 <script module lang="ts">
     export const layout = {
-        title: 'Confirm password',
+        title: 'Konfirmasi kata sandi',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'Area ini memerlukan konfirmasi. Masukkan kata sandi Anda sebelum melanjutkan.',
     };
 </script>
 
@@ -17,34 +17,33 @@
     import { store } from '@/routes/password/confirm';
 </script>
 
-<AppHead title="Confirm password" />
+<AppHead title="Konfirmasi kata sandi" />
 
 <Form {...store.form()} resetOnSuccess>
     {#snippet children({ errors, processing })}
-        <div class="space-y-6">
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
+        <div class="space-y-5">
+            <div class="grid gap-1.5">
+                <Label for="password">Kata sandi</Label>
                 <PasswordInput
                     id="password"
                     name="password"
-                    class="mt-1 block w-full"
                     required
+                    autofocus
                     autocomplete="current-password"
+                    placeholder="Kata sandi"
                 />
                 <InputError message={errors.password} />
             </div>
 
-            <div class="flex items-center">
-                <Button
-                    type="submit"
-                    class="w-full"
-                    disabled={processing}
-                    data-test="confirm-password-button"
-                >
-                    {#if processing}<Spinner />{/if}
-                    Confirm password
-                </Button>
-            </div>
+            <Button
+                type="submit"
+                class="w-full"
+                disabled={processing}
+                data-test="confirm-password-button"
+            >
+                {#if processing}<Spinner />{/if}
+                Konfirmasi
+            </Button>
         </div>
     {/snippet}
 </Form>

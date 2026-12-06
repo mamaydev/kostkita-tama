@@ -1,29 +1,28 @@
 <script module lang="ts">
-    import { edit } from '@/routes/security';
-
     export const layout = {
         breadcrumbs: [
             {
-                title: 'Security settings',
-                href: edit(),
+                title: 'Pengaturan',
+                href: '/settings/profile',
+            },
+            {
+                title: 'Keamanan',
+                href: '#',
             },
         ],
     };
 </script>
 
 <script lang="ts">
-    import {
-        Form ,
-        page,
-    } from '@inertiajs/svelte';
+    import { Form, page } from '@inertiajs/svelte';
     import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
     import AppHead from '@/components/AppHead.svelte';
-    import Heading from '@/components/Heading.svelte';
-    import InputError from '@/components/InputError.svelte';
+    import Field from '@/components/Field.svelte';
+    import ManageTwoFactor from '@/components/ManageTwoFactor.svelte';
+    import Panel from '@/components/Panel.svelte';
     import PasswordInput from '@/components/PasswordInput.svelte';
     import { Button } from '@/components/ui/button';
-    import { Label } from '@/components/ui/label';
-    import ManageTwoFactor from '@/components/ManageTwoFactor.svelte';
+
     const canManageTwoFactor = $derived(Boolean(page.props.canManageTwoFactor));
     const requiresConfirmation = $derived(
         Boolean(page.props.requiresConfirmation),
@@ -33,79 +32,78 @@
     let { passwordRules }: { passwordRules: string } = $props();
 </script>
 
-<AppHead title="Security settings" />
+<AppHead title="Pengaturan keamanan" />
 
-<h1 class="sr-only">Security settings</h1>
-
-<div class="space-y-6">
-    <Heading
-        variant="small"
-        title="Update password"
-        description="Ensure your account is using a long, random password to stay secure"
-    />
-
-    <Form
-        {...SecurityController.update.form()}
-        class="space-y-6"
-        options={{ preserveScroll: true }}
-        resetOnSuccess
-        resetOnError={['password', 'password_confirmation', 'current_password']}
+<div class="space-y-5">
+    <Panel
+        title="Ubah kata sandi"
+        description="Gunakan kata sandi yang panjang dan acak agar akun tetap aman."
     >
-        {#snippet children({ errors, processing })}
-            <div class="grid gap-2">
-                <Label for="current_password">Current password</Label>
-                <PasswordInput
-                    id="current_password"
-                    name="current_password"
-                    class="mt-1 block w-full"
-                    autocomplete="current-password"
-                    placeholder="Current password"
-                />
-                <InputError message={errors.current_password} />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password">New password</Label>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    class="mt-1 block w-full"
-                    autocomplete="new-password"
-                    placeholder="New password"
-                    passwordrules={passwordRules}
-                />
-                <InputError message={errors.password} />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    class="mt-1 block w-full"
-                    autocomplete="new-password"
-                    placeholder="Confirm password"
-                    passwordrules={passwordRules}
-                />
-                <InputError message={errors.password_confirmation} />
-            </div>
-
-            <div class="flex items-center gap-4">
-                <Button
-                    type="submit"
-                    disabled={processing}
-                    data-test="update-password-button"
+        <Form
+            {...SecurityController.update.form()}
+            class="space-y-4"
+            options={{ preserveScroll: true }}
+            resetOnSuccess
+            resetOnError={['password', 'password_confirmation', 'current_password']}
+        >
+            {#snippet children({ errors, processing })}
+                <Field
+                    label="Kata sandi saat ini"
+                    htmlFor="current_password"
+                    error={errors.current_password}
                 >
-                    Save
-                </Button>
-            </div>
-        {/snippet}
-    </Form>
+                    <PasswordInput
+                        id="current_password"
+                        name="current_password"
+                        autocomplete="current-password"
+                        placeholder="Kata sandi saat ini"
+                    />
+                </Field>
+
+                <Field
+                    label="Kata sandi baru"
+                    htmlFor="password"
+                    error={errors.password}
+                >
+                    <PasswordInput
+                        id="password"
+                        name="password"
+                        autocomplete="new-password"
+                        placeholder="Kata sandi baru"
+                        passwordrules={passwordRules}
+                    />
+                </Field>
+
+                <Field
+                    label="Ulangi kata sandi baru"
+                    htmlFor="password_confirmation"
+                    error={errors.password_confirmation}
+                >
+                    <PasswordInput
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        autocomplete="new-password"
+                        placeholder="Ulangi kata sandi baru"
+                        passwordrules={passwordRules}
+                    />
+                </Field>
+
+                <div class="flex justify-end border-t border-border/60 pt-4">
+                    <Button
+                        type="submit"
+                        disabled={processing}
+                        data-test="update-password-button"
+                    >
+                        {processing ? 'Menyimpan…' : 'Simpan kata sandi'}
+                    </Button>
+                </div>
+            {/snippet}
+        </Form>
+    </Panel>
+
+    <ManageTwoFactor
+        {canManageTwoFactor}
+        {requiresConfirmation}
+        {twoFactorEnabled}
+    />
 </div>
-
-<ManageTwoFactor
-    {canManageTwoFactor}
-    {requiresConfirmation}
-    {twoFactorEnabled}
-/>
-

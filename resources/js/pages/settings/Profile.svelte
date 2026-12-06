@@ -4,8 +4,12 @@
     export const layout = {
         breadcrumbs: [
             {
-                title: 'Profile settings',
+                title: 'Pengaturan',
                 href: edit(),
+            },
+            {
+                title: 'Profil',
+                href: '#',
             },
         ],
     };
@@ -15,89 +19,91 @@
     import { Form, page } from '@inertiajs/svelte';
     import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
     import AppHead from '@/components/AppHead.svelte';
-    import Heading from '@/components/Heading.svelte';
-    import InputError from '@/components/InputError.svelte';
+    import Field from '@/components/Field.svelte';
+    import Panel from '@/components/Panel.svelte';
     import TextLink from '@/components/TextLink.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
     import { send } from '@/routes/verification';
 
     const user = $derived(page.props.auth.user);
 </script>
 
-<AppHead title="Profile settings" />
+<AppHead title="Pengaturan profil" />
 
-<h1 class="sr-only">Profile settings</h1>
-
-<div class="flex flex-col space-y-6">
-    <Heading
-        variant="small"
-        title="Profile"
-        description="Update your name and email address"
-    />
-
-    <Form
-        {...ProfileController.update.form()}
-        class="space-y-6"
-        options={{ preserveScroll: true }}
+<div class="space-y-5">
+    <Panel
+        title="Profil"
+        description="Perbarui nama dan alamat email yang digunakan untuk masuk."
     >
-        {#snippet children({ errors, processing })}
-            <div class="grid gap-2">
-                <Label for="name">Name</Label>
-                <Input
-                    id="name"
-                    name="name"
-                    class="mt-1 block w-full"
-                    value={user.name}
+        <Form
+            {...ProfileController.update.form()}
+            class="space-y-4"
+            options={{ preserveScroll: true }}
+        >
+            {#snippet children({ errors, processing })}
+                <Field
+                    label="Nama"
+                    htmlFor="name"
                     required
-                    autocomplete="name"
-                    placeholder="Full name"
-                />
-                <InputError class="mt-2" message={errors.name} />
-            </div>
+                    error={errors.name}
+                >
+                    <Input
+                        id="name"
+                        name="name"
+                        value={user.name}
+                        required
+                        autocomplete="name"
+                        placeholder="Nama lengkap"
+                    />
+                </Field>
 
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    class="mt-1 block w-full"
-                    value={user.email}
+                <Field
+                    label="Alamat email"
+                    htmlFor="email"
                     required
-                    autocomplete="username"
-                    placeholder="Email address"
-                />
-                <InputError class="mt-2" message={errors.email} />
-            </div>
+                    error={errors.email}
+                >
+                    <Input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value={user.email}
+                        required
+                        autocomplete="username"
+                        placeholder="nama@email.com"
+                    />
+                </Field>
 
-            {#if Boolean(page.props.mustVerifyEmail) && !user.email_verified_at}
-                <div>
-                    <p class="-mt-4 text-sm text-muted-foreground">
-                        Your email address is unverified.
+                {#if Boolean(page.props.mustVerifyEmail) && !user.email_verified_at}
+                    <div
+                        class="rounded-lg border border-amber-600/20 bg-amber-500/8 px-3.5 py-2.5 text-sm text-amber-800 dark:text-amber-300"
+                    >
+                        Alamat email belum diverifikasi.
                         <TextLink href={send()} as="button">
-                            Click here to re-send the verification email.
+                            Kirim ulang email verifikasi.
                         </TextLink>
-                    </p>
+                    </div>
 
                     {#if page.props.status === 'verification-link-sent'}
-                        <div class="mt-2 text-sm font-medium text-green-600">
-                            A new verification link has been sent to your email
-                            address.
-                        </div>
+                        <p
+                            class="text-sm font-medium text-emerald-700 dark:text-emerald-300"
+                        >
+                            Tautan verifikasi baru telah dikirim ke email Anda.
+                        </p>
                     {/if}
+                {/if}
+
+                <div class="flex justify-end border-t border-border/60 pt-4">
+                    <Button
+                        type="submit"
+                        disabled={processing}
+                        data-test="update-profile-button"
+                    >
+                        {processing ? 'Menyimpan…' : 'Simpan profil'}
+                    </Button>
                 </div>
-            {/if}
-
-            <div class="flex items-center gap-4">
-                <Button
-                    type="submit"
-                    disabled={processing}
-                    data-test="update-profile-button">Save</Button
-                >
-            </div>
-        {/snippet}
-    </Form>
+            {/snippet}
+        </Form>
+    </Panel>
 </div>
-

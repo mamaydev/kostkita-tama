@@ -2,10 +2,26 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
+/**
+ * @property int $id
+ * @property int $tenant_id
+ * @property int|null $actor_user_id
+ * @property string $action
+ * @property string $subject_type
+ * @property int $subject_id
+ * @property array<string, mixed>|null $old_values
+ * @property array<string, mixed>|null $new_values
+ * @property string|null $reason
+ * @property CarbonImmutable $occurred_at
+ * @property string|null $request_id
+ * @property-read Tenant|null $tenant
+ * @property-read User|null $actor
+ */
 class AuditLog extends Model
 {
     public $timestamps = false;

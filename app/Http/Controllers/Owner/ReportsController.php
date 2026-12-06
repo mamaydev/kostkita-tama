@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
 use App\Models\Room;
-use App\Support\Reports\ReportExportService;
-use App\Support\Reports\ReportFilters;
-use App\Support\Reports\ReportPage;
-use App\Support\Reports\ReportQueryService;
-use App\Support\TenantContext;
+use App\Reporting\ReportExportService;
+use App\Reporting\ReportFilters;
+use App\Reporting\ReportPage;
+use App\Reporting\ReportQueryService;
+use App\Services\TenantContext;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
