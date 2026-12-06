@@ -46,6 +46,14 @@ php artisan app:mail-test owner@example.com
 
 The command prints the active mailer and sender, sends a test message, and reports the transport error if delivery fails. When `MAIL_MAILER=log`, it warns that the message only goes to `storage/logs/laravel.log`.
 
+To diagnose the real verification notification for a specific account:
+
+```sh
+php artisan app:verification-mail owner@example.com
+```
+
+This sends the same notification used by registration and the resend button, bypasses the user-facing failure message, and prints the transport error. Common Resend causes are an unverified sender domain, an API key without permission, or the `onboarding@resend.dev` sender, which only delivers to the email address that owns the Resend account. Verification recipients on addresses such as `owner@kostkita.test` are also rejected by real mail providers. Delivery failures are logged in `storage/logs/laravel.log`.
+
 If mail delivery is unavailable, an operator with shell access can print a fresh, one-hour verification link:
 
 ```sh

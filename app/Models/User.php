@@ -53,7 +53,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ]);
 
             if (app()->bound('session')) {
-                session()->flash('verification_delivery_error', 'Email verifikasi belum terkirim. Periksa konfigurasi email server, lalu kirim ulang dari halaman verifikasi.');
+                session()->flash('verification_delivery_error', 'Email verifikasi belum terkirim. Periksa konfigurasi email server (detail ada di storage/logs/laravel.log), lalu kirim ulang.');
             }
         }
     }
