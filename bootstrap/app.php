@@ -9,6 +9,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Support\Facades\Log;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -37,4 +39,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (InvalidSignatureException $exception, Request $request) {
+            if (! $request->routeIs('verification.verify')) {
+                return null;
+            }
+
+            Log::warning('Email verification signature rejected.', [
+                'scheme' => $request->getScheme(),
+                'host' => $request->getHost(),
+                'path' => $request->path(),
+                'query_keys' => array_keys($request->query()),
+                'app_url' => config('app.url'),
+            ]);
+
+            return redirect()
+                ->route('verification.notice')
+                ->with('status', 'Tautan verifikasi tidak valid atau sudah kedaluwarsa. Silakan kirim ulang email verifikasi.');
+        });
     })->create();

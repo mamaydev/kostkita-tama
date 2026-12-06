@@ -74,6 +74,27 @@ class RegistrationFlowTest extends TestCase
         $this->assertNotNull($owner->fresh()->email_verified_at);
     }
 
+    public function test_expired_verification_link_redirects_to_the_notice_with_a_message(): void
+    {
+        $owner = User::factory()->unverified()->create([
+            'role' => 'owner',
+            'account_status' => 'active',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->subMinute(),
+            ['id' => $owner->id, 'hash' => sha1($owner->email)],
+        );
+
+        $this->actingAs($owner)
+            ->get($url)
+            ->assertRedirect('/email/verify')
+            ->assertSessionHas('status', 'Tautan verifikasi tidak valid atau sudah kedaluwarsa. Silakan kirim ulang email verifikasi.');
+
+        $this->assertNull($owner->fresh()->email_verified_at);
+    }
+
     public function test_logout_redirects_to_the_login_page(): void
     {
         $owner = User::factory()->create([
