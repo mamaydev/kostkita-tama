@@ -9,16 +9,26 @@ use Symfony\Component\HttpFoundation\Response;
 class ForceHttpsScheme
 {
     /**
-     * Treat incoming requests as HTTPS when the public application URL is HTTPS.
+     * Present the request as the public HTTPS origin.
      *
-     * TLS terminates at Cloudflare, but the internal proxy chain may report
-     * "http" to Laravel. Signed links and redirects must use the public HTTPS
-     * origin or every verification link is rejected as an invalid signature.
+     * TLS terminates at Cloudflare, but the internal proxy chain reaches
+     * Laravel over HTTP on port 80 and reports that port in forwarded headers.
+     * Signed links are generated for the public origin without that port, so
+     * the scheme, host, and port all have to match before validation.
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (str_starts_with((string) config('app.url'), 'https://')) {
+        $appUrl = parse_url((string) config('app.url'));
+
+        if (is_array($appUrl) && ($appUrl['scheme'] ?? null) === 'https' && isset($appUrl['host'])) {
+            $port = isset($appUrl['port']) ? (int) $appUrl['port'] : 443;
+            $authority = $appUrl['host'].($port === 443 ? '' : ':'.$port);
+
             $request->server->set('HTTPS', 'on');
+            $request->server->set('SERVER_PORT', (string) $port);
+            $request->headers->set('Host', $authority);
+            $request->headers->set('X-Forwarded-Host', $authority);
+            $request->headers->set('X-Forwarded-Port', (string) $port);
             $request->headers->set('X-Forwarded-Proto', 'https');
         }
 

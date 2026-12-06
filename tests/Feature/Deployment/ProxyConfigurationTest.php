@@ -12,6 +12,7 @@ class ProxyConfigurationTest extends TestCase
 
         $this->assertStringContainsString('fastcgi_param HTTPS on;', $configuration);
         $this->assertStringContainsString('fastcgi_param HTTP_X_FORWARDED_PROTO https;', $configuration);
+        $this->assertStringContainsString('fastcgi_param HTTP_X_FORWARDED_PORT 443;', $configuration);
         $this->assertStringNotContainsString(
             'fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;',
             $configuration,
