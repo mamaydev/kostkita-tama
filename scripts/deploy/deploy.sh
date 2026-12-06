@@ -62,7 +62,7 @@ PY
 
 check_main_head() {
     python3 - "$sha" <<'PY'
-import json, os, sys, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
 api = os.environ['GITHUB_API_URL'].rstrip('/')
 repo = os.environ['GITHUB_REPOSITORY']
 if not api.startswith('https://') or len(repo.split('/')) != 2:
@@ -71,8 +71,20 @@ req = urllib.request.Request(f'{api}/repos/{repo}/commits/main', headers={
     'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'],
     'Accept': 'application/vnd.github+json',
 })
-with urllib.request.urlopen(req, timeout=15) as response:
-    actual = json.load(response)['sha']
+actual = None
+for attempt in range(1, 6):
+    try:
+        with urllib.request.urlopen(req, timeout=15) as response:
+            actual = json.load(response)['sha']
+        break
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f'GitHub API returned HTTP {error.code}')
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        if attempt == 5:
+            raise SystemExit(f'GitHub API is unreachable: {error}')
+        delay = attempt * 2
+        print(f'GitHub API request failed ({error}); retrying in {delay}s', file=sys.stderr)
+        time.sleep(delay)
 if actual != sys.argv[1]:
     raise SystemExit('Release is no longer the head of main')
 PY
