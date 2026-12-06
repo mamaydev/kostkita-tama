@@ -36,6 +36,8 @@ MAIL_FROM_NAME="KostKita"
 
 The mail provider must allow the configured sender address. Verification links are signed with `APP_URL`, so `APP_URL` must match the public origin used by owners (for staging, `https://kostkita.sequein.my.id`). After changing the environment file on the server, recreate the `app` and `scheduler` containers so the new configuration is loaded.
 
+Resend is supported natively: set `MAIL_MAILER=resend`, fill `RESEND_API_KEY`, verify the sending domain in Resend, and use that domain in `MAIL_FROM_ADDRESS`. A local SMTP catcher such as Mailpit also works during development with `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, and port `1025`.
+
 If mail delivery is unavailable, an operator with shell access can print a fresh, one-hour verification link:
 
 ```sh
