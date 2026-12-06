@@ -42,18 +42,35 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    /**
+     * Retry a few times because the application container can briefly lose DNS
+     * resolution for the mail API; a transient failure should not force the
+     * owner to request the verification email manually.
+     */
     public function sendEmailVerificationNotification(): void
     {
-        try {
-            parent::sendEmailVerificationNotification();
-        } catch (TransportExceptionInterface $exception) {
-            Log::error('Email verification delivery failed.', [
-                'user_id' => $this->getKey(),
-                'exception' => $exception,
-            ]);
+        $attempts = 3;
 
-            if (app()->bound('session')) {
-                session()->flash('verification_delivery_error', 'Email verifikasi belum terkirim. Periksa konfigurasi email server, lalu kirim ulang dari halaman verifikasi.');
+        for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+            try {
+                parent::sendEmailVerificationNotification();
+
+                return;
+            } catch (TransportExceptionInterface $exception) {
+                if ($attempt < $attempts) {
+                    usleep(250000 * $attempt);
+
+                    continue;
+                }
+
+                Log::error('Email verification delivery failed.', [
+                    'user_id' => $this->getKey(),
+                    'exception' => $exception,
+                ]);
+
+                if (app()->bound('session')) {
+                    session()->flash('verification_delivery_error', 'Email verifikasi belum terkirim. Periksa konfigurasi email server, lalu kirim ulang dari halaman verifikasi.');
+                }
             }
         }
     }
