@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureActiveAccount;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\ForceHttpsScheme;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([__DIR__.'/../app/Console/Commands'])
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(ForceHttpsScheme::class);
+
         $middleware->trustProxies(at: ['192.168.0.80']);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);

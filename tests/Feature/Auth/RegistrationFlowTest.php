@@ -74,6 +74,35 @@ class RegistrationFlowTest extends TestCase
         $this->assertNotNull($owner->fresh()->email_verified_at);
     }
 
+    public function test_signed_verification_link_stays_valid_when_the_proxy_reports_http(): void
+    {
+        config(['app.url' => 'https://kostkita.sequein.my.id']);
+        URL::forceRootUrl('https://kostkita.sequein.my.id');
+        URL::forceScheme('https');
+
+        $owner = User::factory()->unverified()->create([
+            'role' => 'owner',
+            'account_status' => 'active',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $owner->id, 'hash' => sha1($owner->email)],
+        );
+
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '192.168.0.80',
+            'HTTPS' => 'off',
+        ])
+            ->withHeader('X-Forwarded-Proto', 'http')
+            ->actingAs($owner)
+            ->get($url)
+            ->assertRedirect('/dashboard?verified=1');
+
+        $this->assertNotNull($owner->fresh()->email_verified_at);
+    }
+
     public function test_expired_verification_link_redirects_to_the_notice_with_a_message(): void
     {
         $owner = User::factory()->unverified()->create([
