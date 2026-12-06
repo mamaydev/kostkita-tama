@@ -32,7 +32,19 @@
         Tautan verifikasi baru telah dikirim ke alamat email yang Anda
         gunakan saat mendaftar.
     </div>
+{:else if status}
+    <div
+        class="mb-5 rounded-lg border border-amber-600/25 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-200"
+        role="alert"
+    >
+        {status}
+    </div>
 {/if}
+
+<p class="mb-5 text-sm text-muted-foreground">
+    Sudah mengklik tautan verifikasi? Masuk kembali dengan email dan kata sandi
+    Anda untuk melanjutkan.
+</p>
 
 <Form {...send.form()} class="space-y-5 text-center">
     {#snippet children({ processing })}
@@ -47,7 +59,7 @@
         </Button>
 
         <TextLink href={logout()} as="button" class="mx-auto block text-sm">
-            Keluar
+            Keluar ke halaman masuk
         </TextLink>
     {/snippet}
 </Form>
