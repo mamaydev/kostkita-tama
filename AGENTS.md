@@ -13,17 +13,17 @@ Dokumen ini adalah titik masuk untuk setiap agent yang bekerja pada repository i
 
 ## Peta dokumentasi
 
-| Path | Isi |
-| --- | --- |
-| `docs/README.md` | Indeks SSOT dan urutan baca |
-| `docs/product/`, `docs/architecture/`, `docs/data/`, `docs/security/`, `docs/ux/`, `docs/business/`, `docs/quality/` | Aturan produk dan aplikasi |
-| `docs/plan/` | Roadmap, rencana fase, remediasi, dan rollback |
-| `docs/audit/` | Audit bertanggal; perlakukan sebagai snapshot historis |
-| `docs/reports/` | Laporan verifikasi, asesmen dampak, dan checklist kesiapan |
-| `docs/deployment/` | Runbook deployment, HOMELAB-SSOT, dan catatan migrasi |
-| `docs/decisions/` | ADR dan pertanyaan terbuka |
-| `docs/archive/` | Snapshot non-normatif |
-| `LOG.md` | Catatan perubahan kronologis |
+| Path                                                                                                                 | Isi                                                        |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `docs/README.md`                                                                                                     | Indeks SSOT dan urutan baca                                |
+| `docs/product/`, `docs/architecture/`, `docs/data/`, `docs/security/`, `docs/ux/`, `docs/business/`, `docs/quality/` | Aturan produk dan aplikasi                                 |
+| `docs/plan/`                                                                                                         | Roadmap, rencana fase, remediasi, dan rollback             |
+| `docs/audit/`                                                                                                        | Audit bertanggal; perlakukan sebagai snapshot historis     |
+| `docs/reports/`                                                                                                      | Laporan verifikasi, asesmen dampak, dan checklist kesiapan |
+| `docs/deployment/`                                                                                                   | Runbook deployment, HOMELAB-SSOT, dan catatan migrasi      |
+| `docs/decisions/`                                                                                                    | ADR dan pertanyaan terbuka                                 |
+| `docs/archive/`                                                                                                      | Snapshot non-normatif                                      |
+| `LOG.md`                                                                                                             | Catatan perubahan kronologis                               |
 
 Jangan menyalin isi dokumen ke file ini. Tautkan dokumen pemilik topik agar aturan hanya punya satu rumah.
 
@@ -31,13 +31,14 @@ Jangan menyalin isi dokumen ke file ini. Tautkan dokumen pemilik topik agar atur
 
 - File Markdown di root hanya `README.md` (onboarding manusia), `AGENTS.md` (entry point agent), dan `LOG.md` (catatan perubahan). Dokumen lain disimpan di `docs/`. Alasannya: root tetap menjadi pintu masuk yang dapat diprediksi, sedangkan `docs/` menjadi pusat SSOT.
 - Tempatkan dokumen baru berdasarkan jenisnya:
-  - `docs/plan/` — roadmap, rencana fase, remediasi, dan rollback yang berorientasi ke depan.
-  - `docs/audit/` — temuan audit bertanggal.
-  - `docs/reports/` — laporan verifikasi, asesmen dampak, dan checklist kesiapan.
-  - `docs/decisions/` — ADR dan pertanyaan terbuka.
-  - `docs/deployment/` — runbook deployment, HOMELAB-SSOT, dan catatan migrasi.
+    - `docs/plan/` — roadmap, rencana fase, remediasi, dan rollback yang berorientasi ke depan.
+    - `docs/audit/` — temuan audit bertanggal.
+    - `docs/reports/` — laporan verifikasi, asesmen dampak, dan checklist kesiapan.
+    - `docs/decisions/` — ADR dan pertanyaan terbuka.
+    - `docs/deployment/` — runbook deployment, HOMELAB-SSOT, dan catatan migrasi.
 
-  Selesai bila path dokumen menunjukkan jenis dan pemilik topiknya.
+    Selesai bila path dokumen menunjukkan jenis dan pemilik topiknya.
+
 - Beri tanggal pada dokumen operasional dan tandai snapshot historis sebagai non-normatif. Alasannya: temuan lama tidak boleh diperlakukan sebagai status saat ini.
 - Satu aturan hanya punya satu dokumen pemilik. Dokumen lain menautkannya, tidak menyalinnya. Alasannya: salinan akan menyimpang dan agent mengikuti aturan yang salah.
 - Catat setiap perubahan yang memengaruhi perilaku, konfigurasi, atau operasi di `LOG.md`, terbaru di atas. Alasannya: agent perlu melihat pekerjaan terakhir tanpa membaca seluruh riwayat Git.

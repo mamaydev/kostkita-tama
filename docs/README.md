@@ -10,15 +10,15 @@ Jika aturan aktif dan pertanyaan terbuka tampak bertentangan, pertanyaan terbuka
 
 ## Peta direktori
 
-| Direktori | Isi | Kapan dibaca |
-| --- | --- | --- |
-| `product/`, `architecture/`, `data/`, `security/`, `ux/`, `business/`, `quality/` | Aturan produk dan aplikasi | Sebelum mengubah area terkait |
-| `plan/` | Roadmap, rencana fase, remediasi, dan rollback | Saat merencanakan pekerjaan atau perubahan operasional |
-| `audit/` | Audit bertanggal; snapshot historis | Saat menelusuri temuan dan asal keputusan |
-| `reports/` | Laporan verifikasi, asesmen dampak, dan checklist kesiapan | Saat memeriksa status operasional terakhir |
-| `deployment/` | Runbook deployment, HOMELAB-SSOT, dan catatan migrasi | Sebelum deployment atau perubahan ingress |
-| `decisions/` | ADR dan pertanyaan terbuka | Saat memilih teknologi atau perilaku |
-| `archive/` | Snapshot non-normatif | Hanya untuk melacak asal materi |
+| Direktori                                                                         | Isi                                                        | Kapan dibaca                                           |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ |
+| `product/`, `architecture/`, `data/`, `security/`, `ux/`, `business/`, `quality/` | Aturan produk dan aplikasi                                 | Sebelum mengubah area terkait                          |
+| `plan/`                                                                           | Roadmap, rencana fase, remediasi, dan rollback             | Saat merencanakan pekerjaan atau perubahan operasional |
+| `audit/`                                                                          | Audit bertanggal; snapshot historis                        | Saat menelusuri temuan dan asal keputusan              |
+| `reports/`                                                                        | Laporan verifikasi, asesmen dampak, dan checklist kesiapan | Saat memeriksa status operasional terakhir             |
+| `deployment/`                                                                     | Runbook deployment, HOMELAB-SSOT, dan catatan migrasi      | Sebelum deployment atau perubahan ingress              |
+| `decisions/`                                                                      | ADR dan pertanyaan terbuka                                 | Saat memilih teknologi atau perilaku                   |
+| `archive/`                                                                        | Snapshot non-normatif                                      | Hanya untuk melacak asal materi                        |
 
 Semua dokumen proyek selain `README.md`, `AGENTS.md`, dan `LOG.md` berada di bawah `docs/`. Dokumen baru ditempatkan berdasarkan jenisnya, bukan berdasarkan tanggal atau nama penulis.
 
