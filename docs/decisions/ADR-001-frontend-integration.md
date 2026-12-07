@@ -4,6 +4,8 @@
 - Tanggal: 2026-11-03
 - Pemilik keputusan: pengguna mendelegasikan pilihan frontend kepada agent
 
+> **Pembaruan 7 Desember 2026:** keputusan frontend tidak berubah, tetapi autentikasi tidak lagi memakai session Laravel sebagai mekanisme utama. Login memakai JWT cookie dengan challenge email; lihat [Keamanan dan Akses](../security/access-control.md).
+
 ## Konteks
 
 Produk adalah aplikasi manajemen kost untuk pemilik dan Super Admin. Penyewa kamar tidak login. Kebutuhan utama berupa dashboard privat, form dan tabel operasional, jadwal kamar, pembayaran, laporan, serta ekspor. Laravel sudah ditetapkan sebagai backend.
@@ -14,7 +16,7 @@ Dua opsi yang ada di dokumen awal adalah Laravel dengan Inertia + Svelte, atau L
 
 Gunakan Laravel dengan Inertia.js dan Svelte:
 
-- Laravel menangani routing, controller, autentikasi/session, otorisasi, validasi, dan business logic.
+- Laravel menangani routing, controller, autentikasi, otorisasi, validasi, dan business logic.
 - Inertia menghubungkan route Laravel dengan halaman Svelte.
 - Gunakan Svelte + TypeScript untuk antarmuka dan Tailwind CSS untuk styling.
 - Gunakan Svelte starter kit resmi Laravel sebagai scaffold awal; dokumentasi resmi saat ini menyebut Svelte 5, TypeScript, Tailwind CSS, Vite, dan Inertia.
@@ -33,7 +35,7 @@ Kesimpulan trade-off tersebut adalah inferensi arsitektur dari scope yang diberi
 ## Konsekuensi
 
 - Route dan kontrak aksi UI ditulis pada Laravel; operasi mengembalikan halaman/data Inertia sesuai kebutuhan.
-- Autentikasi memakai mekanisme session Laravel. Setiap halaman tetap memeriksa role dan ownership tenant di backend.
+- Autentikasi memakai JWT berbasis cookie dengan challenge email (lihat [Keamanan dan Akses](../security/access-control.md)). Setiap halaman tetap memeriksa role dan ownership tenant di backend.
 - Tidak ada kebutuhan CORS atau token API untuk komunikasi internal UI pada MVP.
 - Aplikasi mobile, portal penyewa, atau klien pihak ketiga dapat memerlukan API terpisah dan menjadi keputusan baru.
 - Hosting dan akses internet mengikuti [ADR-004](ADR-004-proxmox-docker-deployment.md). Jika SSR Inertia kelak diaktifkan, tambahkan worker/service SSR ke Docker Compose dan tinjau kebutuhan resource serta monitoringnya.

@@ -21,6 +21,16 @@ Uji aturan pada lapisan backend karena backend adalah sumber kebenaran untuk aks
 | ACCESS-02  | Akun belum terverifikasi, suspended, atau role yang salah mencoba route `/owner/*` atau `/platform/*`; pemilik mencoba route platform. | Akses ditolak menurut role/status; Super Admin hanya mendapat aksi platform yang eksplisit; role dan tenant tidak dapat diubah lewat input klien. |
 | PRIVACY-01 | Form resident atau request aplikasi mengirim nomor KTP/identitas resmi, atau mencoba mengambil bukti settlement tanpa otorisasi.       | Identitas resmi tidak disimpan/dikirim ke props; bukti settlement hanya dapat diakses oleh pemilik yang berwenang melalui route terlindungi.      |
 
+#### Acceptance tests: autentikasi JWT dan challenge email
+
+| ID      | Given / when                                                                                | Acceptance criteria                                                                                                                                                           |
+| ------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AUTH-01 | Kredensial valid, akun terverifikasi, dan 2FA (bila aktif) selesai.                         | Challenge email terkirim; JWT baru terbit hanya setelah tautan dikonfirmasi di browser asal; tautan berlaku 15 menit, sekali pakai, dan tidak dapat dipakai di perangkat lain. |
+| AUTH-02 | Access token kedaluwarsa tetapi refresh token masih valid.                                  | Request berikutnya memperbarui access token secara diam-diam; refresh token dirotasi dan masa 12 jam diperpanjang.                                                             |
+| AUTH-03 | Refresh token kedaluwarsa/dicabut, atau terjadi logout, reset/password change, atau suspend. | Tidak ada sesi valid; login berikutnya memerlukan challenge email; seluruh perangkat lama ditolak.                                                                             |
+| AUTH-04 | Pengiriman email challenge gagal.                                                           | Login diblokir, error jelas ditampilkan, dan resend tersedia; tidak ada JWT yang diterbitkan.                                                                                  |
+| AUTH-05 | Akun suspended membuka tautan verifikasi email.                                             | Email boleh terverifikasi, tetapi tidak ada JWT yang diterbitkan; pengguna diarahkan ke login dengan pesan status.                                                             |
+
 #### Acceptance tests: tarif katalog dan snapshot kesepakatan
 
 | ID       | Given / when                                                                                                                                               | Acceptance criteria                                                                                                                              |

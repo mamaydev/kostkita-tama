@@ -544,7 +544,7 @@ Lindungi semua jalur deploy dengan hasil CI untuk SHA yang sama, lock yang melip
 
 ### 10.5 Workflow spesifik aplikasi
 
-Jangan menyalin template in-place lama: sinkronisasi aktif, build dan `compose up` tanpa gerbang CI yang setara, koordinasi, health berbasis release dan rollback tidak cukup aman. Ikuti workflow serta skrip yang ditinjau di repository aplikasi dan uji dalam lingkungan terisolasi. Untuk KostKita lihat [workflow deployment](../../.github/workflows/deploy.yml) dan [rencana remediasi](../../REMEDIATION-PLAN.md); implementasi repository tidak membuktikan konfigurasi atau deployment live.
+Jangan menyalin template in-place lama: sinkronisasi aktif, build dan `compose up` tanpa gerbang CI yang setara, koordinasi, health berbasis release dan rollback tidak cukup aman. Ikuti workflow serta skrip yang ditinjau di repository aplikasi dan uji dalam lingkungan terisolasi. Untuk KostKita lihat [workflow deployment](../../.github/workflows/deploy.yml) dan [rencana remediasi](../plan/REMEDIATION-PLAN.md); implementasi repository tidak membuktikan konfigurasi atau deployment live.
 
 ### 10.6 Kesehatan, retensi dan recovery
 

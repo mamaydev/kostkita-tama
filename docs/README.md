@@ -2,18 +2,32 @@
 
 ## Status dan aturan penggunaan
 
-Dokumen ini adalah indeks untuk kebutuhan produk dan aturan aplikasi. Dua dokumen lama telah dipindahkan ke arsip; gunakan hanya file yang ditautkan di bawah sebagai acuan aktif.
+Dokumen ini adalah indeks pusat (SSOT) untuk kebutuhan produk dan aturan aplikasi. Entry point agent ada di [AGENTS.md](../AGENTS.md); catatan perubahan ada di [LOG.md](../LOG.md). Dua dokumen lama telah dipindahkan ke arsip; gunakan hanya file yang ditautkan di bawah sebagai acuan aktif.
 
 Status: baseline hasil konsolidasi dari dokumen sumber dan keputusan wawancara. Keputusan yang telah dikonfirmasi dan pertanyaan baru tercatat di [Keputusan Wawancara](decisions/open-questions.md); saat ini tidak ada keputusan pengguna yang menunggu jawaban. Jangan menetapkan sendiri jawaban yang mengubah perilaku produk, hak akses, data keuangan, atau pilihan teknologi. Keputusan final setelah dikonfirmasi pengguna atau didelegasikan secara eksplisit oleh pengguna, lalu dicatat di dokumen yang berwenang.
 
 Jika aturan aktif dan pertanyaan terbuka tampak bertentangan, pertanyaan terbuka menjelaskan bagian yang belum boleh dianggap final. Jika sebuah pekerjaan bergantung pada keputusan itu, selesaikan bagian independen terlebih dahulu lalu minta keputusan sebelum menerapkan bagian yang terdampak. Alasannya: pilihan diam-diam dapat menyebabkan akses data, jadwal kamar, atau angka keuangan yang salah.
+
+## Peta direktori
+
+| Direktori | Isi | Kapan dibaca |
+| --- | --- | --- |
+| `product/`, `architecture/`, `data/`, `security/`, `ux/`, `business/`, `quality/` | Aturan produk dan aplikasi | Sebelum mengubah area terkait |
+| `plan/` | Roadmap, rencana fase, remediasi, dan rollback | Saat merencanakan pekerjaan atau perubahan operasional |
+| `audit/` | Audit bertanggal; snapshot historis | Saat menelusuri temuan dan asal keputusan |
+| `reports/` | Laporan verifikasi, asesmen dampak, dan checklist kesiapan | Saat memeriksa status operasional terakhir |
+| `deployment/` | Runbook deployment, HOMELAB-SSOT, dan catatan migrasi | Sebelum deployment atau perubahan ingress |
+| `decisions/` | ADR dan pertanyaan terbuka | Saat memilih teknologi atau perilaku |
+| `archive/` | Snapshot non-normatif | Hanya untuk melacak asal materi |
+
+Semua dokumen proyek selain `README.md`, `AGENTS.md`, dan `LOG.md` berada di bawah `docs/`. Dokumen baru ditempatkan berdasarkan jenisnya, bukan berdasarkan tanggal atau nama penulis.
 
 ## Urutan baca
 
 1. [Ringkasan Produk](product/overview.md) — tujuan, pengguna, dan asumsi produk.
 2. [Cakupan Fitur](product/scope.md) — modul yang masuk MVP dan batas rilis.
 3. [Arsitektur Sistem](architecture/overview.md) — batas komponen dan integrasi aplikasi.
-4. Jika mengubah deployment atau ingress, baca [HOMELAB-SSOT](deployment/HOMELAB-SSOT.md) dan [ADR-004](decisions/ADR-004-proxmox-docker-deployment.md) untuk baseline serta keputusan arsitektur; gunakan [Panduan Deployment KostKita](deployment/DEPLOYMENT-GUIDE.md) untuk urutan provisioning, build, smoke test, dan go-live.
+4. Jika mengubah deployment atau ingress, baca [HOMELAB-SSOT](deployment/HOMELAB-SSOT.md) dan [ADR-004](decisions/ADR-004-proxmox-docker-deployment.md) untuk baseline serta keputusan arsitektur; gunakan [Panduan Deployment KostKita](deployment/DEPLOYMENT-GUIDE.md) untuk urutan provisioning, build, smoke test, dan go-live. Status kesiapan bertanggal ada di [Production Readiness Checklist](reports/PRODUCTION-READINESS-CHECKLIST.md); rencana rollback ada di [Deployment & Rollback Plan](plan/DEPLOYMENT-ROLLBACK-PLAN.md).
 5. Baca aturan bisnis yang sesuai tugas:
     - [Ketersediaan Kamar](business/availability.md)
     - [Booking dan Masa Sewa](business/booking-tenancy.md)
@@ -44,6 +58,9 @@ Jika aturan aktif dan pertanyaan terbuka tampak bertentangan, pertanyaan terbuka
 | Navigasi dan perilaku antarmuka                         | ux/requirements.md                                                                                                                                             |
 | Verifikasi kualitas                                     | quality/testing.md                                                                                                                                             |
 | Urutan dan kriteria selesai fase                        | plan/roadmap.md                                                                                                                                                |
+| Audit CI/CD dan deployment historis                     | audit/CICD-AUDIT.md, audit/PROXMOX-DEPLOYMENT-AUDIT.md (snapshot)                                                                                              |
+| Status verifikasi dan kesiapan operasional              | reports/INFRASTRUCTURE-VERIFICATION-REPORT.md, reports/PRODUCTION-IMPACT-ASSESSMENT.md, reports/PRODUCTION-READINESS-CHECKLIST.md                              |
+| Rencana remediasi dan rollback                          | plan/REMEDIATION-PLAN.md, plan/DEPLOYMENT-ROLLBACK-PLAN.md                                                                                                     |
 
 Satu aturan hanya didefinisikan di dokumen pemilik topiknya. Dokumen lain boleh menautkannya, tetapi tidak menyalin atau mengubah maknanya. Arsip di archive/ hanya menyimpan bahan historis dan tidak menjadi sumber requirement.
 
@@ -57,6 +74,12 @@ Satu aturan hanya didefinisikan di dokumen pemilik topiknya. Dokumen lain boleh 
 - Jangan memperluas scope atau memilih teknologi yang belum diputuskan. Catat kebutuhan keputusan di open-questions.md dan minta konfirmasi sebelum mengunci perilaku atau stack.
 - Sebelum implementasi modul, pastikan flow, skema relasional, kontrak route/action, hak akses, dan kriteria verifikasinya tersedia di dokumen terkait. Ini mengurangi keputusan bisnis tersembunyi di kode.
 - Sebelum mengaktifkan deployment publik, penuhi gerbang operasional di [Keputusan Wawancara](decisions/open-questions.md); dokumen homelab mendeskripsikan target, tetapi tidak membuktikan bahwa gateway, runner, backup, atau inventaris layanan sudah diterapkan.
+
+## Audit, laporan, dan rencana operasional
+
+- **Audit:** [CICD-AUDIT](audit/CICD-AUDIT.md) dan [PROXMOX-DEPLOYMENT-AUDIT](audit/PROXMOX-DEPLOYMENT-AUDIT.md). Keduanya snapshot 3 November 2026; jangan memperlakukan temuannya sebagai status remediasi saat ini.
+- **Laporan:** [INFRASTRUCTURE-VERIFICATION-REPORT](reports/INFRASTRUCTURE-VERIFICATION-REPORT.md), [PRODUCTION-IMPACT-ASSESSMENT](reports/PRODUCTION-IMPACT-ASSESSMENT.md), dan [PRODUCTION-READINESS-CHECKLIST](reports/PRODUCTION-READINESS-CHECKLIST.md). Semua bertanggal 4 November 2026; verifikasi ulang sebelum keputusan operasional.
+- **Rencana:** [DEPLOYMENT-ROLLBACK-PLAN](plan/DEPLOYMENT-ROLLBACK-PLAN.md) dan [REMEDIATION-PLAN](plan/REMEDIATION-PLAN.md). Keduanya rencana bertanggal, bukan bukti deployment.
 
 ## Arsip
 

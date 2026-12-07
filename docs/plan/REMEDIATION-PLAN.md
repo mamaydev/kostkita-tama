@@ -1,5 +1,7 @@
 # Rencana Remediasi CI/CD KostKita
 
+> **Snapshot 4 November 2026:** dokumen ini mencatat status dan rencana pada tanggal tersebut, bukan status deployment saat ini. Verifikasi ulang sebelum dipakai untuk keputusan operasional.
+
 Diperbarui 4 November 2026 berdasarkan pemeriksaan GitHub REST API, output terbaru LXC/Docker storage yang diberikan pemilik, validasi lokal, serta probe ingress read-only. Environment staging dan variabelnya dilaporkan telah dikonfigurasi pemilik; nilainya belum bisa dibaca tanpa autentikasi GitHub. Perubahan berada pada branch `codex/cicd-production-remediation` dan belum merged ke main. Tidak ada deployment, migrasi, restart, atau perubahan runtime dari sesi ini.
 
 ## Status readiness
@@ -39,4 +41,4 @@ Diperbarui 4 November 2026 berdasarkan pemeriksaan GitHub REST API, output terba
 
 composer audit tidak menemukan advisory PHP. npm audit terbaru menemukan dua advisory severity low: dependency langsung @sveltejs/vite-plugin-svelte dan dependency transitif deepmerge (GHSA-gcqx-w48m-w2h4); npm tidak menawarkan fix untuk resolusi lockfile saat ini. Belum ada patch yang dipaksakan karena tidak tersedia perbaikan kompatibel yang dibuktikan.
 
-Validasi terbaru ada di [Production Readiness Checklist](PRODUCTION-READINESS-CHECKLIST.md). Hasil lokal tidak membuktikan workflow remote, runtime LXC, ingress origin, data dummy, backup atau restore.
+Validasi terbaru ada di [Production Readiness Checklist](../reports/PRODUCTION-READINESS-CHECKLIST.md). Hasil lokal tidak membuktikan workflow remote, runtime LXC, ingress origin, data dummy, backup atau restore.

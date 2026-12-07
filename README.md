@@ -2,6 +2,12 @@
 
 KostKita is a Laravel and Inertia application for kost owners. Phase 1 establishes owner and Super Admin accounts, tenant isolation, audit records, and property management. Tenant and staff application access is not part of the product.
 
+## Documentation
+
+- [AGENTS.md](AGENTS.md) — entry point for agents working in this repository.
+- [docs/README.md](docs/README.md) — SSOT index for product, architecture, data, security, UX, business rules, quality, plans, audits, and reports.
+- [LOG.md](LOG.md) — chronological change log.
+
 ## Local setup
 
 Requirements: PHP 8.3+, Composer, Node.js, and npm.
@@ -16,6 +22,12 @@ npm run dev
 ```
 
 In another terminal, run `php artisan serve` to serve the application locally. Local development uses SQLite. Verification email is written to the local log mailer unless mail is configured.
+
+## Authentication
+
+Web login uses an 8-hour JWT access token and a 12-hour sliding refresh token stored in HttpOnly cookies. After a valid password (and 2FA when enabled), KostKita sends a single-use login link bound to the originating browser; the link opens a confirmation page before the session is issued. An active browser refreshes silently, while a login without a valid refresh token requires a new email challenge. Logout, password reset, password change, and owner suspension revoke all sessions.
+
+"Ingat saya di perangkat ini" stores only the email in a cookie; the password remains with the browser or password manager. The full policy is in [docs/security/access-control.md](docs/security/access-control.md).
 
 ## Email verification
 
@@ -54,7 +66,7 @@ If mail delivery is unavailable, an operator with shell access can print a fresh
 php artisan app:verification-link owner@example.com
 ```
 
-After registration the owner is signed out and returned to the login page. They can sign in immediately, but owner areas remain locked until the email is verified. The verification page offers a resend action and a logout link back to the login page.
+After registration the owner is signed out and returned to the login page. Signing in before verification sends a verification email and opens the verification notice. Clicking the signed link verifies the email and signs the owner in to the dashboard; the notice offers a resend action.
 
 Owners can register through the public registration page. Create the initial Super Admin from a trusted shell with:
 
