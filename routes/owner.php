@@ -8,6 +8,7 @@ use App\Http\Controllers\Owner\InvoiceController;
 use App\Http\Controllers\Owner\MaintenanceController;
 use App\Http\Controllers\Owner\OwnerDashboardController;
 use App\Http\Controllers\Owner\PaymentController;
+use App\Http\Controllers\Owner\PhotoController;
 use App\Http\Controllers\Owner\PropertyController;
 use App\Http\Controllers\Owner\ReportsController;
 use App\Http\Controllers\Owner\ResidentController;
@@ -33,7 +34,7 @@ Route::prefix('owner')
         Route::get('properties/{property}', [PropertyController::class, 'show'])->name('properties.show');
         Route::put('properties/{property}', [PropertyController::class, 'update'])->name('properties.update');
         Route::post('properties/{property}/archive', [PropertyController::class, 'archive'])->name('properties.archive');
-
+        Route::post('properties/{property}/photos', [PhotoController::class, 'storeForProperty'])->name('properties.photos.store');
         Route::get('properties/{property}/room-types', [RoomTypeController::class, 'index'])->name('properties.room-types.index');
         Route::get('properties/{property}/room-types/create', [RoomTypeController::class, 'create'])->name('properties.room-types.create');
         Route::post('properties/{property}/room-types', [RoomTypeController::class, 'store'])->name('properties.room-types.store');
@@ -51,6 +52,9 @@ Route::prefix('owner')
         Route::get('rooms/{room}/edit', [RoomController::class, 'edit'])->name('rooms.edit');
         Route::put('rooms/{room}', [RoomController::class, 'update'])->name('rooms.update');
         Route::post('rooms/{room}/archive', [RoomController::class, 'archive'])->name('rooms.archive');
+        Route::post('rooms/{room}/photos', [PhotoController::class, 'storeForRoom'])->name('rooms.photos.store');
+        Route::post('photos/{photo}/cover', [PhotoController::class, 'cover'])->name('photos.cover');
+        Route::delete('photos/{photo}', [PhotoController::class, 'destroy'])->name('photos.destroy');
         Route::get('rooms/{room}/prices', [RoomPriceController::class, 'indexForRoom'])->name('rooms.prices.index');
         Route::get('rooms/{room}/prices/create', [RoomPriceController::class, 'createForRoom'])->name('rooms.prices.create');
         Route::post('rooms/{room}/prices', [RoomPriceController::class, 'storeForRoom'])->name('rooms.prices.store');

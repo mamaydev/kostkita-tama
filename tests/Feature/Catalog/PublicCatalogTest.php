@@ -4,6 +4,7 @@ namespace Tests\Feature\Catalog;
 
 use App\Models\Booking;
 use App\Models\MaintenanceJob;
+use App\Models\Photo;
 use App\Models\Property;
 use App\Models\Resident;
 use App\Models\Room;
@@ -12,6 +13,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -231,6 +233,96 @@ class PublicCatalogTest extends TestCase
         $this->get('/homepage')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Welcome'));
+    }
+
+    public function test_catalog_and_detail_expose_cover_and_gallery_photos(): void
+    {
+        Storage::fake('public');
+        [$property, $room] = $this->createPropertyWithRoom(['name' => 'Kost Melati']);
+        $this->createPrice($room, 1_500_000);
+
+        $first = $this->createPhoto(['property_id' => $property->id], 'property-first.jpg');
+        $cover = $this->createPhoto(['property_id' => $property->id], 'property-cover.jpg', isCover: true);
+        $roomCover = $this->createPhoto(['room_id' => $room->id], 'room-cover.jpg', isCover: true);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('properties.data.0.cover_photo_url', route('media.photos.show', $cover)));
+
+        $this->get('/kost/'.$property->id)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('property.photos', 2)
+                ->where('property.photos.0.id', $cover->id)
+                ->where('property.photos.0.is_cover', true)
+                ->where('property.photos.1.id', $first->id)
+                ->where('rooms.0.cover_photo_url', route('media.photos.show', $roomCover))
+                ->has('rooms.0.photos', 1)
+                ->where('rooms.0.photos.0.id', $roomCover->id));
+
+        $response = $this->get(route('media.photos.show', $cover))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/webp');
+
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('public', $cacheControl);
+        $this->assertStringContainsString('max-age=31536000', $cacheControl);
+        $this->assertStringContainsString('immutable', $cacheControl);
+    }
+
+    public function test_media_route_hides_photos_of_archived_property_suspended_owner_archived_room_or_missing_file(): void
+    {
+        Storage::fake('public');
+        [$property, $room] = $this->createPropertyWithRoom();
+        $propertyPhoto = $this->createPhoto(['property_id' => $property->id], 'property.jpg');
+        $roomPhoto = $this->createPhoto(['room_id' => $room->id], 'room.jpg');
+
+        $this->get(route('media.photos.show', $propertyPhoto))->assertOk();
+
+        $this->owner->forceFill(['account_status' => 'suspended'])->save();
+        $this->get(route('media.photos.show', $propertyPhoto))->assertNotFound();
+
+        $this->owner->forceFill(['account_status' => 'active'])->save();
+        $property->forceFill(['status' => 'archived', 'archived_at' => now()])->save();
+        $this->get(route('media.photos.show', $propertyPhoto))->assertNotFound();
+        $this->get(route('media.photos.show', $roomPhoto))->assertNotFound();
+
+        $property->forceFill(['status' => 'active', 'archived_at' => null])->save();
+        $room->forceFill(['operational_status' => 'archived', 'archived_at' => now()])->save();
+        $this->get(route('media.photos.show', $roomPhoto))->assertNotFound();
+
+        $room->forceFill(['operational_status' => 'rentable', 'archived_at' => null])->save();
+        Storage::disk('public')->delete($propertyPhoto->path);
+        $this->get(route('media.photos.show', $propertyPhoto))->assertNotFound();
+    }
+
+    public function test_media_route_returns_not_found_for_unknown_photo(): void
+    {
+        $this->get('/media/photos/999999')->assertNotFound();
+    }
+
+    /** @param array{property_id?:int,room_id?:int} $parent */
+    private function createPhoto(array $parent, string $name, bool $isCover = false): Photo
+    {
+        $propertyId = $parent['property_id'] ?? null;
+        $roomId = $parent['room_id'] ?? null;
+        $directory = $propertyId !== null ? "property-photos/{$this->tenant->id}/{$propertyId}" : "room-photos/{$this->tenant->id}/{$roomId}";
+        $path = $directory.'/'.uniqid($name, true).'.webp';
+        Storage::disk('public')->put($path, 'webp-image-bytes');
+
+        return Photo::query()->create([
+            'tenant_id' => $this->tenant->id,
+            'property_id' => $propertyId,
+            'room_id' => $roomId,
+            'path' => $path,
+            'mime_type' => 'image/webp',
+            'size_bytes' => 16,
+            'width' => 1600,
+            'height' => 1200,
+            'original_filename' => $name,
+            'is_cover' => $isCover,
+        ]);
     }
 
     /** @return array{0: Property, 1: Room} */

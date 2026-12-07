@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginChallengeController;
 use App\Http\Controllers\Catalog\PropertyController as CatalogPropertyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Media\PhotoController as MediaPhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health/revision', function () {
@@ -18,6 +19,10 @@ Route::get('/', [CatalogPropertyController::class, 'index'])->name('home');
 Route::get('/kost/{property}', [CatalogPropertyController::class, 'show'])
     ->whereNumber('property')
     ->name('catalog.show');
+
+Route::get('/media/photos/{photo}', [MediaPhotoController::class, 'show'])
+    ->whereNumber('photo')
+    ->name('media.photos.show');
 
 Route::inertia('/homepage', 'Welcome')->name('homepage');
 

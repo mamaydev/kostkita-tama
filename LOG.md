@@ -2,6 +2,18 @@
 
 Catatan kronologis perubahan codebase. Entri terbaru di atas. Setiap entri memuat tanggal (Asia/Jakarta), jenis perubahan, ringkasan yang dapat diverifikasi, dan tautan ke dokumen atau PR terkait. Log ini tidak menggantikan dokumen pemilik aturan; untuk aturan produk gunakan [docs/README.md](docs/README.md).
 
+## 2026-12-08 — feat: foto properti/kamar dan konversi WebP
+
+- Menambahkan tabel `photos` dengan tepat satu parent properti/kamar, composite FK tenant, dan partial unique index satu sampul per parent.
+- Pemilik dapat mengunggah maksimal 4 foto per properti dan 3 per kamar, memilih sampul, dan menghapus foto; foto pertama menjadi sampul awal dan penghapusan sampul mempromosikan foto berikutnya.
+- Semua foto dikonversi sinkron ke WebP terkompresi (GD, orientasi EXIF JPEG, sisi terpanjang maksimal 1600 px, kualitas 80); input JPG/PNG/WEBP maksimal 5 MB dan dimensi maksimal 6000 × 6000.
+- Bukti deposit berupa gambar juga dikonversi ke WebP; PDF dan batas 10 MB tidak berubah.
+- Foto publik disajikan melalui `GET /media/photos/{photo}` dengan cache immutable dan 404 untuk properti/kamar arsip, pemilik nonaktif, atau file hilang; tidak ada perubahan Compose, nginx, atau symlink storage.
+- UI katalog memakai foto sampul; detail menampilkan galeri properti dan foto kamar; halaman properti/kamar memiliki pengelola foto.
+- Dokumen: [ADR-005](docs/decisions/ADR-005-property-photo-gallery.md), [Kebutuhan UI](docs/ux/requirements.md), [Skema Relasional](docs/data/relational-schema.md), [Keamanan dan Akses](docs/security/access-control.md), [Strategi Kualitas](docs/quality/testing.md).
+- Verifikasi: PHPUnit 187 test / 1505 assertion, Pint, PHPStan level 7, svelte-check, `npm run check`, `npm run build`, CI policy tests, 274 tautan Markdown relatif, dan `git diff --check`.
+- Migrasi `2026_12_08_000001_create_photos_table.php` belum dijalankan di produksi; deployment menunggu persetujuan eksplisit.
+
 ## 2026-12-08 — feat: katalog kost publik dan kontak WhatsApp pemilik
 
 - `/` sekarang menampilkan katalog properti aktif dengan kamar tersedia hari ini; halaman pemilik sebelumnya tersedia di `/homepage`.

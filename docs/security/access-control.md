@@ -26,7 +26,8 @@ Pemeriksaan selesai bila setiap resource tenant-owned mengembalikan penolakan/no
 
 ## Katalog publik
 
-- `/` dan `/kost/{property}` dapat diakses tanpa login dan hanya mengirim field publik: nama/alamat properti, jumlah kamar tersedia, tipe/kode kamar, harga bulanan, fasilitas, deskripsi, dan nomor WhatsApp pemilik bila diisi.
+- `/` dan `/kost/{property}` dapat diakses tanpa login dan hanya mengirim field publik: nama/alamat properti, jumlah kamar tersedia, tipe/kode kamar, harga bulanan, fasilitas, deskripsi, foto properti/kamar, dan nomor WhatsApp pemilik bila diisi.
+- Foto publik hanya disajikan melalui `GET /media/photos/{photo}`. Route mengembalikan 404 bila properti diarsipkan, pemilik tidak aktif, kamar diarsipkan, atau file hilang; jangan mengekspos path storage langsung atau symlink `/storage`.
 - Jangan mengirim `tenant_id`, `owner_user_id`, email pemilik, data penyewa, booking, tenancy, maintenance, atau status internal ke props halaman publik.
 - Hanya properti `active` milik pemilik `active` yang tampil; properti tanpa kamar tersedia disembunyikan dari daftar. Properti yang tidak valid menghasilkan 404 pada detail.
 - Nomor WhatsApp bersifat opsional, disimpan pada tenant, dan diisi pemilik melalui pengaturan profil. Nomor hanya tampil setelah diisi dan dinormalisasi ke format `62` sebelum dipakai pada tautan `wa.me`.
@@ -62,5 +63,13 @@ Rincian implementasi ada di `config/jwt.php`, `app/Services/JwtService.php`, dan
 - Operasi pembayaran, booking, perpanjangan, dan perubahan administratif memakai transaksi/konkurensi yang sesuai.
 - Rahasia kredensial berada di konfigurasi environment/secret store, bukan source code.
 - Catat audit untuk perubahan finansial serta tindakan administratif penting.
+
+### Foto properti dan kamar
+
+- Upload, pemilihan sampul, dan penghapusan foto hanya untuk pemilik aktif pada tenant pemiliknya; backend mengambil tenant dari user terautentikasi dan memeriksa ownership parent, bukan `tenant_id` dari form.
+- Foto hanya dapat ditulis pada properti aktif; foto kamar juga ditolak bila kamarnya diarsipkan. Batas 4 foto per properti dan 3 per kamar diperiksa ulang di dalam transaksi dengan lock pada properti.
+- Validasi backend menerima JPG, PNG, atau WEBP maksimal 5 MB dan dimensi maksimal 6000 × 6000 piksel. File diperiksa ulang sebagai gambar dan dikonversi ke WebP; konten yang tidak valid ditolak tanpa menyimpan record atau file.
+- Bukti deposit berupa gambar mengikuti konversi WebP; PDF tetap PDF. Batas 10 MB bukti deposit tidak berubah dan file tetap berada di storage privat dengan route tenant-scoped.
+- Hapus file fisik setelah record foto dihapus. Jangan menyimpan path storage publik pada props halaman publik; gunakan route `media.photos.show`.
 
 Pemeriksaan keamanan dan daftar verifikasi untuk area bisnis terdapat di [Strategi Kualitas](../quality/testing.md).

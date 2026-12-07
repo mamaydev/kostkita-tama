@@ -11,6 +11,8 @@
     "require": {
         "php": "^8.3",
         "dompdf/dompdf": "^3.1",
+        "ext-exif": "*",
+        "ext-gd": "*",
         "firebase/php-jwt": "^7.2",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/chisel": "^0.1.0",

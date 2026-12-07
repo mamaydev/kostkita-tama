@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\MaintenanceJob;
+use App\Models\Photo;
 use App\Models\Property;
 use App\Models\Room;
 use App\Models\RoomType;
@@ -93,6 +94,7 @@ class PropertyController extends Controller
             'rooms' => fn ($query) => $query->whereNull('archived_at'),
             'roomTypes',
         ]);
+        $photos = $property->photos()->ordered()->get();
 
         return Inertia::render('Owner/Properties/Show', [
             'property' => [
@@ -100,6 +102,16 @@ class PropertyController extends Controller
                 'rooms_count' => $property->rooms_count,
                 'room_types_count' => $property->room_types_count,
             ],
+            'photos' => $photos->map(fn (Photo $photo): array => [
+                'id' => $photo->id,
+                'url' => route('media.photos.show', $photo),
+                'is_cover' => $photo->is_cover,
+                'original_filename' => $photo->original_filename,
+                'size_bytes' => $photo->size_bytes,
+                'width' => $photo->width,
+                'height' => $photo->height,
+            ])->values(),
+            'photoLimit' => 4,
         ]);
     }
 

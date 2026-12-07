@@ -36,12 +36,23 @@ MVP tidak menyediakan navigasi atau login staf. Jika staf ditambahkan pada rilis
 ## Katalog publik
 
 - `/` menampilkan properti aktif milik pemilik aktif yang memiliki minimal satu kamar tersedia hari ini.
-- Card properti menampilkan nama, alamat, jumlah kamar tersedia, dan harga mulai. Rilis ini belum menampilkan foto; gunakan ilustrasi/placeholder.
+- Card properti menampilkan foto sampul, nama, alamat, jumlah kamar tersedia, dan harga mulai. Bila belum ada foto, gunakan ilustrasi/placeholder.
 - Pengunjung dapat mencari nama/alamat dan memfilter harga minimum/maksimum. Hasil memakai pagination dan mempertahankan filter pada URL.
-- Detail `/kost/{id}` menampilkan nama/alamat properti, kamar yang tersedia hari ini, tipe/kode kamar, harga bulanan, fasilitas, deskripsi, dan tombol WhatsApp bila pemilik mengisi nomor.
+- Detail `/kost/{id}` menampilkan nama/alamat properti, galeri foto properti, kamar yang tersedia hari ini, foto kamar, tipe/kode kamar, harga bulanan, fasilitas, deskripsi, dan tombol WhatsApp bila pemilik mengisi nomor.
+- Foto publik dimuat dengan `loading="lazy"` kecuali foto utama, memakai rasio konsisten, dan memiliki alt text yang menyebut properti atau kamar.
 - Menu hamburger berisi Cari kost, Masuk, Daftar, dan Untuk pemilik (`/homepage`). Halaman pemilik lama tetap tersedia di `/homepage`.
 - Empty state menjelaskan bahwa katalog hanya menampilkan kamar yang tersedia hari ini dan menawarkan reset filter.
 - Jangan menampilkan data internal seperti `tenant_id`, email pemilik, data penyewa, booking, atau status operasional mentah.
+
+## Foto properti dan kamar
+
+- Pemilik mengelola foto dari halaman detail properti dan detail kamar. Maksimal 4 foto per properti dan 3 foto per kamar.
+- Form unggah menerima beberapa file JPG, PNG, atau WEBP sekaligus, maksimal 5 MB per foto, dan menampilkan sisa slot.
+- Setiap foto diperkecil dan dikonversi ke WebP sebelum respons selesai; UI menampilkan status "Mengunggah…" selama proses dan error validasi per file.
+- Foto pertama otomatis menjadi sampul. Pemilik dapat menjadikan foto lain sebagai sampul; hanya satu sampul per properti/kamar.
+- Menghapus foto meminta konfirmasi. Bila foto sampul dihapus, foto berikutnya otomatis menjadi sampul.
+- Foto tidak dapat diubah saat properti atau kamar diarsipkan; halaman menampilkan penjelasan, bukan kontrol yang gagal.
+- Setiap thumbnail menampilkan dimensi dan ukuran file hasil konversi agar pemilik tahu foto sudah dioptimalkan.
 
 ## Kartu kamar
 

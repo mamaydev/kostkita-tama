@@ -8,7 +8,8 @@ Skema di dokumen lama adalah sketsa dan saling berbeda. Dokumen ini menetapkan k
 
 - **Akun dan tenant pemilik:** MVP memiliki akun login Pemilik Kost dan Super Admin; tenant adalah batas kepemilikan data milik pemilik kost. ERD fisik perlu menentukan relasi akun pemilik ke tenant tanpa memberi pemilik akses lintas tenant.
 - **Properti:** milik satu pemilik; satu pemilik dapat memiliki beberapa properti.
-- **Katalog publik:** proyeksi baca properti dan kamar untuk calon penyewa tanpa akun. Hanya memuat field publik, menghitung ketersediaan untuk hari ini, dan memakai nomor WhatsApp tenant yang bersifat opsional; aturan rinci ada di [Ketersediaan Kamar](../business/availability.md) dan [Kebutuhan UI](../ux/requirements.md).
+- **Katalog publik:** proyeksi baca properti dan kamar untuk calon penyewa tanpa akun. Hanya memuat field publik, menghitung ketersediaan untuk hari ini, menampilkan foto properti/kamar, dan memakai nomor WhatsApp tenant yang bersifat opsional; aturan rinci ada di [Ketersediaan Kamar](../business/availability.md) dan [Kebutuhan UI](../ux/requirements.md).
+- **Foto properti dan kamar:** setiap foto milik tepat satu properti atau satu kamar dalam tenant yang sama, memiliki satu sampul per parent, dan disimpan sebagai WebP terkompresi. Batas, konversi, dan penyajian publik diatur di [ADR-005](../decisions/ADR-005-property-photo-gallery.md).
 - **Tipe kamar:** kategori yang dapat dipakai beberapa kamar dalam properti.
 - **Kamar:** berada pada satu properti, memiliki kode unik dalam properti itu, fasilitas, tipe, dan status operasional.
 - **Harga:** katalog harga kamar atau tipe kamar memakai tanggal efektif; prioritas tarif dan snapshot kesepakatan diatur di [Booking dan Masa Sewa](../business/booking-tenancy.md).
@@ -39,6 +40,7 @@ Booking DP dan security deposit adalah satu kewajiban serta satu liability. Pemb
 6. Pembayaran terpisah dari kewajiban dan dicatat satu kali; alokasi menjelaskan kewajiban yang dibayar.
 7. Catatan servis terpisah dari bukti pembayaran agar biaya tidak menjadi arus kas keluar sebelum benar-benar dibayar.
 8. Data finansial historis tidak terhapus saat properti, kamar, penyewa, atau akun dinonaktifkan.
+9. Setiap foto terhubung ke tepat satu properti atau kamar dan tidak dapat memakai parent dari tenant lain; satu parent hanya memiliki satu foto sampul.
 
 ## Integritas dan retensi
 

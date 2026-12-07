@@ -11,6 +11,7 @@ Pemilik kost dapat kehilangan jejak pembayaran, tanggal jatuh tempo, masa sewa, 
 ## Tujuan
 
 - Mengelola properti, kamar, penyewa, booking, masa sewa, pembayaran, dan perawatan.
+- Menampilkan foto properti dan kamar yang dikompres otomatis ke WebP agar katalog ringan dibuka.
 - Menampilkan jadwal ketersediaan kamar berdasarkan booking, masa sewa, dan status operasional.
 - Membantu pemilik melihat tagihan yang perlu ditindaklanjuti dan masa sewa yang mendekati akhir.
 - Menyediakan laporan pemasukan, pengeluaran, dan arus kas yang dapat difilter serta diunduh.

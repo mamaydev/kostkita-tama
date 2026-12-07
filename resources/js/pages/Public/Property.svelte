@@ -9,12 +9,19 @@
     import AppHead from '@/components/AppHead.svelte';
     import { formatRupiah, whatsappUrl } from '@/lib/format';
 
+    type Photo = {
+        id: number;
+        url: string;
+        is_cover: boolean;
+    };
+
     type Property = {
         id: number;
         name: string;
         address: string | null;
         whatsapp_number: string | null;
         available_rooms_count: number;
+        photos: Photo[];
     };
 
     type Room = {
@@ -24,6 +31,8 @@
         description: string | null;
         monthly_rent_rupiah: number | null;
         facilities: string[];
+        photos: Photo[];
+        cover_photo_url: string | null;
     };
 
     let {
@@ -33,6 +42,12 @@
         property: Property;
         rooms: Room[];
     } = $props();
+
+    const propertyCover = $derived(
+        property.photos.find((photo) => photo.is_cover) ??
+            property.photos[0] ??
+            null,
+    );
 
     const whatsappHref = $derived(
         property.whatsapp_number
@@ -59,6 +74,46 @@
             <ArrowLeft class="size-4" />
             Kembali ke katalog
         </Link>
+
+        {#if propertyCover}
+            <figure class="mt-6 space-y-3">
+                <a
+                    href={propertyCover.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="block overflow-hidden rounded-2xl border border-border/60 bg-muted/30"
+                >
+                    <img
+                        src={propertyCover.url}
+                        alt={`Foto utama ${property.name}`}
+                        class="max-h-[26rem] w-full object-cover"
+                        decoding="async"
+                    />
+                </a>
+
+                {#if property.photos.length > 1}
+                    <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                        {#each property.photos as photo (photo.id)}
+                            <a
+                                href={photo.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="group/photo overflow-hidden rounded-xl border border-border/60 bg-muted/30"
+                                aria-label={`Buka foto ${property.name}`}
+                            >
+                                <img
+                                    src={photo.url}
+                                    alt={`Foto ${property.name}`}
+                                    class="aspect-[4/3] w-full object-cover transition duration-200 group-hover/photo:scale-[1.04]"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </a>
+                        {/each}
+                    </div>
+                {/if}
+            </figure>
+        {/if}
 
         <div
             class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_0.6fr] lg:items-end"
@@ -129,9 +184,61 @@
     {#if rooms.length > 0}
         <div class="grid gap-5 md:grid-cols-2">
             {#each rooms as room (room.id)}
-                <article class="surface flex flex-col gap-5 p-5">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="min-w-0 space-y-1.5">
+                <article class="surface flex flex-col overflow-hidden">
+                    {#if room.cover_photo_url}
+                        <div class="relative">
+                            <a
+                                href={room.cover_photo_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Buka foto ${room.name}`}
+                            >
+                                <img
+                                    src={room.cover_photo_url}
+                                    alt={`Foto ${room.name}`}
+                                    class="h-44 w-full object-cover"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </a>
+                            {#if room.photos.length > 1}
+                                <span
+                                    class="absolute top-3 right-3 rounded-full bg-background/90 px-2.5 py-1 text-[0.6875rem] font-semibold text-foreground shadow-sm"
+                                >
+                                    +{room.photos.length - 1} foto
+                                </span>
+                            {/if}
+                        </div>
+                        {#if room.photos.length > 1}
+                            <div
+                                class="flex gap-2 border-b border-border/60 bg-muted/20 px-3 py-2.5"
+                            >
+                                {#each room.photos as photo, index (photo.id)}
+                                    {#if index > 0}
+                                        <a
+                                            href={photo.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="overflow-hidden rounded-lg border border-border/60"
+                                            aria-label={`Buka foto ${room.name}`}
+                                        >
+                                            <img
+                                                src={photo.url}
+                                                alt={`Foto ${room.name}`}
+                                                class="size-14 object-cover"
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+                                        </a>
+                                    {/if}
+                                {/each}
+                            </div>
+                        {/if}
+                    {/if}
+
+                    <div class="flex flex-1 flex-col gap-5 p-5">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="min-w-0 space-y-1.5">
                             <span
                                 class="inline-flex items-center gap-1 rounded-full border border-emerald-600/20 bg-emerald-500/10 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-emerald-700 dark:text-emerald-300"
                             >
@@ -185,6 +292,7 @@
                     >
                         <Wallet class="size-4" />
                         <span>Sewa bulanan, harga dapat berubah.</span>
+                    </div>
                     </div>
                 </article>
             {/each}

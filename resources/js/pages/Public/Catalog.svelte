@@ -14,6 +14,7 @@
         available_rooms_count: number;
         min_monthly_rent_rupiah: number | null;
         max_monthly_rent_rupiah: number | null;
+        cover_photo_url: string | null;
     };
 
     type PaginatedProperties = {
@@ -201,9 +202,23 @@
                     class="group surface overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                 >
                     <div
-                        class="relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-sky-500/10"
+                        class="relative h-40 overflow-hidden bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-sky-500/10"
                     >
-                        <Building2 class="size-12 text-primary/60" />
+                        {#if property.cover_photo_url}
+                            <img
+                                src={property.cover_photo_url}
+                                alt={`Foto ${property.name}`}
+                                class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        {:else}
+                            <div
+                                class="flex h-full items-center justify-center"
+                            >
+                                <Building2 class="size-12 text-primary/60" />
+                            </div>
+                        {/if}
                         <span
                             class="absolute top-3 right-3 rounded-full border border-emerald-600/20 bg-background/90 px-2.5 py-1 text-[0.6875rem] font-semibold text-emerald-700 dark:text-emerald-300"
                         >

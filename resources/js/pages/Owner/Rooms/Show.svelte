@@ -18,6 +18,7 @@
     import LinkButton from '@/components/LinkButton.svelte';
     import PageHeader from '@/components/PageHeader.svelte';
     import Panel from '@/components/Panel.svelte';
+    import PhotoManager from '@/components/PhotoManager.svelte';
     import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
     import { formatDate, formatRupiah } from '@/lib/format';
@@ -42,11 +43,27 @@
         price: Price | null;
         price_effective_on: string;
     };
+    type Photo = {
+        id: number;
+        url: string;
+        is_cover: boolean;
+        original_filename: string;
+        size_bytes: number;
+        width: number;
+        height: number;
+    };
 
     let {
         property,
         room,
-    }: { property: { id: number; name: string }; room: Room } = $props();
+        photos,
+        photoLimit,
+    }: {
+        property: { id: number; name: string };
+        room: Room;
+        photos: Photo[];
+        photoLimit: number;
+    } = $props();
 </script>
 
 <AppHead title={`Kamar ${room.code}`} />
@@ -129,6 +146,15 @@
                     </p>
                 {/if}
             </Panel>
+
+            <PhotoManager
+                {photos}
+                limit={photoLimit}
+                uploadAction={`/owner/rooms/${room.id}/photos`}
+                title="Foto kamar"
+                description={`Maksimal ${photoLimit} foto. Foto bertanda sampul tampil di halaman detail kost.`}
+                disabled={room.operational_status === 'archived'}
+            />
 
             {#if room.operational_status !== 'archived'}
                 <Panel

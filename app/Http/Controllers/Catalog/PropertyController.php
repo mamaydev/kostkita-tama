@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Catalog;
 
 use App\Http\Controllers\Controller;
+use App\Models\Photo;
 use App\Models\Property;
 use App\Models\Room;
 use App\Services\RoomPriceService;
@@ -10,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -54,6 +56,9 @@ class PropertyController extends Controller
                 });
             })
             ->with([
+                'photos' => function ($query): void {
+                    $query->ordered();
+                },
                 'rooms' => function ($query) use ($today): void {
                     $query->availableOn($today)
                         ->with([
@@ -88,6 +93,7 @@ class PropertyController extends Controller
                     'available_rooms_count' => $property->rooms->count(),
                     'min_monthly_rent_rupiah' => is_int($minimum) ? $minimum : null,
                     'max_monthly_rent_rupiah' => is_int($maximum) ? $maximum : null,
+                    'cover_photo_url' => $this->coverPhotoUrl($property->photos),
                 ];
             })
             ->filter(function (array $card) use ($minPrice, $maxPrice): bool {
@@ -142,7 +148,12 @@ class PropertyController extends Controller
             ->whereHas('tenant.ownerUser', function ($query): void {
                 $query->where('role', 'owner')->where('account_status', 'active');
             })
-            ->with(['tenant:id,display_name,whatsapp_number'])
+            ->with([
+                'tenant:id,display_name,whatsapp_number',
+                'photos' => function ($query): void {
+                    $query->ordered();
+                },
+            ])
             ->findOrFail($property);
 
         $rooms = $property->rooms()
@@ -156,6 +167,9 @@ class PropertyController extends Controller
                     $query->effectiveOn($today)->orderByDesc('effective_from');
                 },
                 'facilities:id,room_id,label',
+                'photos' => function ($query): void {
+                    $query->ordered();
+                },
             ])
             ->orderBy('code')
             ->get();
@@ -177,6 +191,8 @@ class PropertyController extends Controller
                 'description' => $description,
                 'monthly_rent_rupiah' => $price['monthly_rent_rupiah'] ?? null,
                 'facilities' => $room->facilities->pluck('label')->values()->all(),
+                'photos' => $this->photoPayload($room->photos),
+                'cover_photo_url' => $this->coverPhotoUrl($room->photos),
             ];
         });
 
@@ -187,8 +203,32 @@ class PropertyController extends Controller
                 'address' => $property->address,
                 'whatsapp_number' => $property->tenant?->whatsapp_number,
                 'available_rooms_count' => $roomCards->count(),
+                'photos' => $this->photoPayload($property->photos),
             ],
             'rooms' => $roomCards,
         ]);
+    }
+
+    /**
+     * @param  Collection<int, Photo>  $photos
+     * @return list<array{id:int,url:string,is_cover:bool}>
+     */
+    private function photoPayload(Collection $photos): array
+    {
+        return array_values($photos
+            ->map(fn (Photo $photo): array => [
+                'id' => $photo->id,
+                'url' => route('media.photos.show', $photo),
+                'is_cover' => $photo->is_cover,
+            ])
+            ->all());
+    }
+
+    /** @param Collection<int, Photo> $photos */
+    private function coverPhotoUrl(Collection $photos): ?string
+    {
+        $cover = $photos->firstWhere('is_cover', true) ?? $photos->first();
+
+        return $cover instanceof Photo ? route('media.photos.show', $cover) : null;
     }
 }

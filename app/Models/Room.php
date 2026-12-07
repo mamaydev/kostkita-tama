@@ -132,4 +132,10 @@ class Room extends Model
     {
         return $this->hasMany(MaintenanceJob::class);
     }
+
+    /** @return HasMany<Photo, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(Photo::class);
+    }
 }

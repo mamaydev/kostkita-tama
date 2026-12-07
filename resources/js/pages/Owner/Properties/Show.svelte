@@ -21,12 +21,25 @@
     import LinkButton from '@/components/LinkButton.svelte';
     import PageHeader from '@/components/PageHeader.svelte';
     import Panel from '@/components/Panel.svelte';
+    import PhotoManager from '@/components/PhotoManager.svelte';
     import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
     import { formatDateTime } from '@/lib/format';
 
+    type Photo = {
+        id: number;
+        url: string;
+        is_cover: boolean;
+        original_filename: string;
+        size_bytes: number;
+        width: number;
+        height: number;
+    };
+
     let {
         property,
+        photos,
+        photoLimit,
     }: {
         property: {
             id: number;
@@ -38,6 +51,8 @@
             rooms_count: number;
             room_types_count: number;
         };
+        photos: Photo[];
+        photoLimit: number;
     } = $props();
 </script>
 
@@ -108,6 +123,15 @@
             >
         </div>
     </section>
+
+    <PhotoManager
+        {photos}
+        limit={photoLimit}
+        uploadAction={`/owner/properties/${property.id}/photos`}
+        title="Foto properti"
+        description={`Maksimal ${photoLimit} foto. Foto bertanda sampul tampil di katalog publik dan halaman detail.`}
+        disabled={property.status !== 'active'}
+    />
 
     <section class="grid gap-4 sm:grid-cols-2">
         <Link
