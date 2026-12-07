@@ -2,7 +2,7 @@
     export const layout = {
         title: 'Verifikasi email',
         description:
-            'Klik tautan verifikasi yang baru kami kirim ke email Anda untuk mengaktifkan akses.',
+            'Klik tautan verifikasi yang kami kirim ke email Anda. Setelah diklik, Anda langsung masuk ke dashboard.',
     };
 </script>
 
@@ -17,8 +17,10 @@
 
     let {
         status = '',
+        email = '',
     }: {
         status?: string;
+        email?: string;
     } = $props();
 </script>
 
@@ -29,8 +31,8 @@
         class="mb-5 rounded-lg border border-emerald-600/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300"
         role="status"
     >
-        Tautan verifikasi baru telah dikirim ke alamat email yang Anda
-        gunakan saat mendaftar.
+        Tautan verifikasi baru telah dikirim{email ? ` ke ${email}` : ''}.
+        Setelah tautan diklik, Anda langsung masuk ke dashboard.
     </div>
 {:else if status}
     <div
@@ -42,8 +44,9 @@
 {/if}
 
 <p class="mb-5 text-sm text-muted-foreground">
-    Sudah mengklik tautan verifikasi? Masuk kembali dengan email dan kata sandi
-    Anda untuk melanjutkan.
+    Sudah mengklik tautan verifikasi? Verifikasi akan langsung membuka
+    dashboard. Jika tautan sudah kedaluwarsa, kirim ulang email verifikasi di
+    bawah ini.
 </p>
 
 <Form {...send.form()} class="space-y-5 text-center">

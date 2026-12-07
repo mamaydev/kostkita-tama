@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
+use App\Services\JwtService;
+use App\Support\JwtCookie;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -36,14 +38,38 @@ class SecurityController extends Controller
     /**
      * Update the user's password.
      */
-    public function update(PasswordUpdateRequest $request): RedirectResponse
-    {
-        $request->user()->update([
+    public function update(
+        PasswordUpdateRequest $request,
+        JwtService $jwt,
+        JwtCookie $cookies,
+    ): RedirectResponse {
+        $user = $request->user();
+
+        $user->update([
             'password' => $request->password,
         ]);
 
+        // Revoke every other device, then keep this browser signed in with a
+        // freshly issued JWT for the bumped token version.
+        $jwt->revokeAllForUser($user);
+
+        $tokens = $jwt->issueSession($user->refresh(), $request);
+
+        $response = back();
+
+        $response->headers->setCookie($cookies->make(
+            (string) config('jwt.cookies.access'),
+            $tokens['access'],
+            (int) config('jwt.access_ttl'),
+        ));
+        $response->headers->setCookie($cookies->make(
+            (string) config('jwt.cookies.refresh'),
+            $tokens['refresh'],
+            (int) config('jwt.refresh_ttl'),
+        ));
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Password updated.')]);
 
-        return back();
+        return $response;
     }
 }

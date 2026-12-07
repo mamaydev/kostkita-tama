@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Auth\JwtGuard;
 use App\Models\Booking;
 use App\Models\CashTransaction;
 use App\Models\DepositAccount;
@@ -28,13 +29,19 @@ use App\Policies\RoomPolicy;
 use App\Policies\RoomPricePolicy;
 use App\Policies\RoomTypePolicy;
 use App\Policies\TenancyPolicy;
+use App\Services\JwtService;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\AuthManager;
+use Illuminate\Contracts\Auth\UserProvider;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use InvalidArgumentException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -51,6 +58,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Auth::extend('jwt', function (Application $app, string $name, array $config): JwtGuard {
+            /** @var AuthManager $auth */
+            $auth = $app->make('auth');
+            $provider = $auth->createUserProvider($config['provider'] ?? null);
+
+            if (! $provider instanceof UserProvider) {
+                throw new InvalidArgumentException("JWT guard [{$name}] has no user provider.");
+            }
+
+            return new JwtGuard($app, $provider, $app->make(JwtService::class));
+        });
+
         Gate::policy(Property::class, PropertyPolicy::class);
         Gate::policy(Room::class, RoomPolicy::class);
         Gate::policy(RoomType::class, RoomTypePolicy::class);

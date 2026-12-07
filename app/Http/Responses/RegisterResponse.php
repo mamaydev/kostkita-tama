@@ -37,6 +37,6 @@ class RegisterResponse implements RegisterResponseContract
             ->route('login')
             ->with('status', $status !== ''
                 ? $status
-                : 'Akun berhasil dibuat. Cek email Anda untuk tautan verifikasi, lalu masuk.');
+                : 'Akun berhasil dibuat. Cek email Anda dan klik tautan verifikasi. Setelah diklik, Anda langsung masuk ke dashboard.');
     }
 }

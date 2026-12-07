@@ -32,6 +32,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
  * @property string|null $remember_token
+ * @property int $jwt_version
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -96,6 +97,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(AuditLog::class, 'actor_user_id');
     }
 
+    /** @return HasMany<RefreshToken, $this> */
+    public function refreshTokens(): HasMany
+    {
+        return $this->hasMany(RefreshToken::class);
+    }
+
+    /** @return HasMany<LoginChallenge, $this> */
+    public function loginChallenges(): HasMany
+    {
+        return $this->hasMany(LoginChallenge::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -105,6 +118,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'jwt_version' => 'integer',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];

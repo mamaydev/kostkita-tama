@@ -22,3 +22,8 @@ Schedule::command('deposits:mark-late-settlements')
     ->dailyAt('00:20')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
+
+Schedule::command('jwt:prune')
+    ->dailyAt('00:30')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();

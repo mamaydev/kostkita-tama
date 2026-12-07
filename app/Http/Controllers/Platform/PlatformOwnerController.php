@@ -7,6 +7,7 @@ use App\Models\Property;
 use App\Models\Room;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\JwtService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -94,13 +95,19 @@ class PlatformOwnerController extends Controller
         return $this->changeStatus($request, (int) $owner, 'active', 'platform.owner_activated', $audit);
     }
 
-    public function suspend(Request $request, string $owner, AuditLogger $audit): RedirectResponse
+    public function suspend(Request $request, string $owner, AuditLogger $audit, JwtService $jwt): RedirectResponse
     {
-        return $this->changeStatus($request, (int) $owner, 'suspended', 'platform.owner_suspended', $audit);
+        return $this->changeStatus($request, (int) $owner, 'suspended', 'platform.owner_suspended', $audit, $jwt);
     }
 
-    private function changeStatus(Request $request, int $ownerId, string $status, string $action, AuditLogger $audit): RedirectResponse
-    {
+    private function changeStatus(
+        Request $request,
+        int $ownerId,
+        string $status,
+        string $action,
+        AuditLogger $audit,
+        ?JwtService $jwt = null,
+    ): RedirectResponse {
         $data = $request->validate([
             'reason' => ['required', 'string', 'min:3', 'max:1000'],
             'confirmation' => ['accepted'],
@@ -120,6 +127,10 @@ class PlatformOwnerController extends Controller
                 newValues: ['account_status' => $status, 'reason' => $data['reason']],
             );
         });
+
+        if ($status === 'suspended' && $jwt !== null) {
+            $jwt->revokeAllForUser($record);
+        }
 
         Inertia::flash('toast', [
             'type' => 'success',
