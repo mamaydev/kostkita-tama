@@ -1,5 +1,7 @@
 # Infrastructure Verification Report — KostKita
 
+> **Snapshot 4 November 2026:** dokumen ini mencatat hasil verifikasi pada tanggal tersebut, bukan status deployment saat ini. Verifikasi ulang sebelum dipakai untuk keputusan operasional.
+
 Diperbarui 4 November 2026. Bukti: GitHub public REST API, output terbaru pemilik untuk variables dan Docker storage, probe HTTP read-only, serta validasi lokal. Nilai GitHub variables memerlukan autentikasi dan belum diverifikasi independen. Tidak ada perubahan workflow remote, runtime, migration, service, volume atau data.
 
 Status: VERIFIED = bukti langsung; MISMATCH = berbeda dari baseline; UNVERIFIED = bukti tidak cukup; BLOCKED = akses/prasyarat tidak tersedia.

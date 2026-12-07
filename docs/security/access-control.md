@@ -26,17 +26,26 @@ Pemeriksaan selesai bila setiap resource tenant-owned mengembalikan penolakan/no
 
 ## Autentikasi dan sesi
 
-Persyaratan yang tercatat:
+Login web KostKita memakai JWT dan challenge email:
+
+- Setelah email dan kata sandi valid (dan autentikasi dua faktor bila diaktifkan), backend membuat challenge sekali pakai yang terikat pada browser asal dan mengirim tautannya ke email pemilik. Login selesai hanya setelah tautan dikonfirmasi.
+- Tautan challenge berlaku 15 menit, hanya dapat dipakai sekali, membuka halaman konfirmasi sebelum token dipakai, dan dapat dikirim ulang setelah cooldown 60 detik. Halaman konfirmasi mencegah pemindai email menyelesaikan login.
+- Jika pengiriman email challenge gagal, login tidak diteruskan. Halaman challenge menampilkan error yang jelas dan menyediakan kirim ulang; jangan pernah melanjutkan login tanpa verifikasi.
+- Access token JWT berlaku 8 jam; refresh token opaque berlaku 12 jam secara sliding dan dirotasi setiap kali dipakai. Keduanya disimpan di cookie HttpOnly; semua mutasi tetap memerlukan proteksi CSRF.
+- Browser yang aktif memperbarui access token secara diam-diam. Jika tidak ada access atau refresh token yang valid, login berikutnya memerlukan challenge email baru.
+- "Ingat saya di perangkat ini" hanya menyimpan alamat email di cookie. Kata sandi tidak disimpan dan challenge email tidak dilewati.
+- Logout, reset kata sandi, perubahan kata sandi, dan penangguhan akun mencabut seluruh sesi JWT akun tersebut. Perubahan kata sandi dari halaman pengaturan menerbitkan ulang sesi untuk browser yang sedang dipakai.
+- Tautan verifikasi akun menerbitkan JWT dan langsung membuka dashboard, kecuali akun sedang ditangguhkan. Verifikasi email dan challenge login adalah state terpisah; challenge login tidak mengubah `email_verified_at`.
+- Endpoint JSON/API tidak menerbitkan JWT. Hanya alur web yang menyelesaikan challenge.
+
+Persyaratan yang tetap berlaku:
 
 - hashing kata sandi yang aman;
-- registrasi/login, logout, pemulihan dan reset kata sandi;
-- verifikasi email;
-- invalidasi sesi saat logout;
-- rate limiting untuk login dan endpoint sensitif;
-- proteksi CSRF bila autentikasi menggunakan session/cookie;
+- rate limiting untuk login, pengiriman ulang challenge, dan endpoint sensitif;
+- proteksi CSRF untuk semua mutasi berbasis cookie;
 - pembatasan fitur administratif berdasarkan role.
 
-Rincian autentikasi dikelola oleh Laravel dan sesuai dengan stack yang ditetapkan di [Arsitektur Sistem](../architecture/overview.md).
+Rincian implementasi ada di `config/jwt.php`, `app/Services/JwtService.php`, dan `app/Services/LoginChallengeService.php`; batas arsitektur mengikuti [Arsitektur Sistem](../architecture/overview.md).
 
 ## Perlindungan input dan operasi
 

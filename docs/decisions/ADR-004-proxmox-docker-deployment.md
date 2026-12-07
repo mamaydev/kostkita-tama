@@ -46,7 +46,7 @@ Alur target: Cloudflare → Cloudflare Tunnel pada gateway → Traefik → aplik
 - Skrip berhenti jika migration pending dan tidak menjalankan migration atau migrate:rollback otomatis. Review kompatibilitas release lama/baru dan migration secara terpisah.
 - Rollback lokal mencoba memulihkan image app/web/scheduler di atas Compose file kandidat; tidak memulihkan config, schema atau data.
 
-> **Readiness:** Testing/staging belum siap karena workflow branch belum merged, service/path dan data dummy belum diverifikasi, GitHub variables masih owner-reported, dan gateway memiliki mismatch keamanan. Docker disk/inode dilaporkan memenuhi threshold. Production belum siap, termasuk karena backup/restore belum dipenuhi. Lihat [Infrastructure Verification Report](../../INFRASTRUCTURE-VERIFICATION-REPORT.md), [checklist](../../PRODUCTION-READINESS-CHECKLIST.md), dan [rencana remediasi](../../REMEDIATION-PLAN.md).
+> **Readiness:** Testing/staging belum siap karena workflow branch belum merged, service/path dan data dummy belum diverifikasi, GitHub variables masih owner-reported, dan gateway memiliki mismatch keamanan. Docker disk/inode dilaporkan memenuhi threshold. Production belum siap, termasuk karena backup/restore belum dipenuhi. Lihat [Infrastructure Verification Report](../reports/INFRASTRUCTURE-VERIFICATION-REPORT.md), [checklist](../reports/PRODUCTION-READINESS-CHECKLIST.md), dan [rencana remediasi](../plan/REMEDIATION-PLAN.md).
 
 ## Konsekuensi
 

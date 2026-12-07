@@ -1,5 +1,7 @@
 # Production Impact Assessment — KostKita
 
+> **Snapshot 4 November 2026:** dokumen ini mencatat asesmen pada tanggal tersebut, bukan status deployment saat ini. Verifikasi ulang sebelum dipakai untuk keputusan operasional.
+
 Diperbarui 4 November 2026. Pemilik melaporkan GitHub Environment/variables staging telah disetel dan Docker free space berada di atas threshold. Nilai GitHub belum diverifikasi melalui akses terautentikasi. Tidak ada runtime production/staging yang diubah dari sesi ini.
 
 ## Readiness

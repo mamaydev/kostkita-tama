@@ -1,5 +1,7 @@
 # Deployment & Rollback Plan — KostKita
 
+> **Snapshot 4 November 2026:** dokumen ini mencatat status dan rencana pada tanggal tersebut, bukan status deployment saat ini. Verifikasi ulang sebelum dipakai untuk keputusan operasional.
+
 Diperbarui 4 November 2026. Ini rencana testing/staging, bukan bukti aktivasi atau otorisasi deployment. Arsitektur: push main → GitHub Actions quality gates → runner LXC aplikasi → build Docker Compose lokal → deployment → health/SHA verification. Tanpa GHCR.
 
 ## Status saat ini

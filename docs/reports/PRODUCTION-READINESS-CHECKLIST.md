@@ -1,5 +1,7 @@
 # Production Readiness Checklist — KostKita
 
+> **Snapshot 4 November 2026:** dokumen ini mencatat status kesiapan pada tanggal tersebut, bukan status deployment saat ini. Verifikasi ulang sebelum dipakai untuk keputusan operasional.
+
 Diperbarui 4 November 2026. GitHub REST API publik, output terbaru pemilik tentang variables dan Docker storage, serta validasi lokal diperiksa. Workflow remediation belum merged ke main; deployment tidak dijalankan dan flag dilaporkan tetap false.
 
 ## Ringkasan status

@@ -20,7 +20,7 @@ Arsitektur tingkat tinggi:
 
 Untuk trafik publik, Cloudflare Edge menerima HTTPS lalu meneruskan melalui Cloudflare Tunnel remote-managed ke Traefik v3 di gateway LXC `10080` (`192.168.0.80`). Traefik memakai Dynamic File Provider untuk meneruskan request melalui LAN `192.168.0.0/24` ke service HTTP pada IP statis LXC aplikasi. Tunnel, jaringan `web-gateway`, domain routing, dan inventaris layanan mengikuti [dokumen homelab](../deployment/HOMELAB-SSOT.md). KostKita tidak menjalankan Traefik/cloudflared kedua di LXC aplikasi dan tidak memakai port forwarding router.
 
-UI pemilik dan UI Super Admin berada di aplikasi Laravel yang sama. Data halaman diteruskan ke komponen Svelte melalui Inertia. Autentikasi, session, route, dan otorisasi dikelola di Laravel. Aplikasi tidak memerlukan frontend server atau API JSON terpisah untuk rilis ini.
+UI pemilik dan UI Super Admin berada di aplikasi Laravel yang sama. Data halaman diteruskan ke komponen Svelte melalui Inertia. Autentikasi JWT berbasis cookie, route, dan otorisasi dikelola di Laravel; detail alur ada di [Keamanan dan Akses](../security/access-control.md). Aplikasi tidak memerlukan frontend server atau API JSON terpisah untuk rilis ini.
 
 Jika kelak dibutuhkan aplikasi mobile, portal pengguna lain, atau klien pihak ketiga, evaluasi API terpisah sebagai keputusan baru. Kebutuhan itu belum termasuk scope saat ini.
 
