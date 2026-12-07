@@ -1,10 +1,16 @@
 <?php
 
+use App\Http\Middleware\BridgeJwtToSessionGuard;
 use App\Http\Middleware\EnsureActiveAccount;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\FlushQueuedCookies;
 use App\Http\Middleware\ForceHttpsScheme;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RefreshJwtToken;
+use App\Http\Middleware\UseWebGuardForEmailVerification;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,13 +33,34 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        $middleware->web(prepend: [
+            FlushQueuedCookies::class,
+        ]);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            RefreshJwtToken::class,
+            BridgeJwtToSessionGuard::class,
+            UseWebGuardForEmailVerification::class,
         ]);
 
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: RefreshJwtToken::class,
+        );
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: BridgeJwtToSessionGuard::class,
+        );
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: UseWebGuardForEmailVerification::class,
+        );
+
         $middleware->alias([
+            'guest' => RedirectIfAuthenticated::class,
             'active' => EnsureActiveAccount::class,
             'role' => EnsureRole::class,
         ]);

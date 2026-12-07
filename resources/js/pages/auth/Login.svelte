@@ -23,9 +23,11 @@
     let {
         status = '',
         canResetPassword,
+        rememberedEmail = '',
     }: {
         status?: string;
         canResetPassword: boolean;
+        rememberedEmail?: string;
     } = $props();
 </script>
 
@@ -57,6 +59,7 @@
                     autofocus
                     autocomplete="email"
                     placeholder="nama@email.com"
+                    value={rememberedEmail}
                 />
                 <InputError message={errors.email} />
             </div>
@@ -80,13 +83,23 @@
                 <InputError message={errors.password} />
             </div>
 
-            <Label
-                for="remember"
-                class="flex items-center gap-2.5 text-sm font-normal text-muted-foreground"
-            >
-                <Checkbox id="remember" name="remember" />
-                <span>Ingat saya di perangkat ini</span>
-            </Label>
+            <div class="grid gap-1.5">
+                <Label
+                    for="remember"
+                    class="flex items-center gap-2.5 text-sm font-normal text-muted-foreground"
+                >
+                    <Checkbox
+                        id="remember"
+                        name="remember"
+                        checked={rememberedEmail !== ''}
+                    />
+                    <span>Ingat saya di perangkat ini</span>
+                </Label>
+                <p class="text-xs text-muted-foreground">
+                    Kami hanya menyimpan email di perangkat ini. Kata sandi
+                    dikelola browser atau password manager Anda.
+                </p>
+            </div>
 
             <Button
                 type="submit"
@@ -98,6 +111,11 @@
                 Masuk
             </Button>
         </div>
+
+        <p class="text-center text-xs leading-relaxed text-muted-foreground">
+            Setelah email dan kata sandi benar, kami mengirim tautan masuk ke
+            email Anda. Tautan hanya berlaku di browser ini.
+        </p>
 
         <div
             class="border-t border-border/60 pt-5 text-center text-sm text-muted-foreground"

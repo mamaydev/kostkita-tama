@@ -50,10 +50,11 @@ class RegistrationFlowTest extends TestCase
         $this->post('/login', [
             'email' => $owner->email,
             'password' => 'password',
-        ])->assertRedirect('/dashboard');
+        ])->assertRedirect('/email/verify');
 
-        $this->get('/dashboard')->assertRedirect('/email/verify');
-        $this->assertAuthenticatedAs($owner);
+        $this->get('/email/verify')->assertOk();
+        $this->assertAuthenticatedAs($owner, 'web');
+        $this->assertGuest('jwt');
     }
 
     public function test_signed_verification_link_marks_the_email_verified(): void
