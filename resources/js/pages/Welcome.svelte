@@ -37,6 +37,7 @@
                 class="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex"
                 aria-label="Navigasi utama"
             >
+                <a href="/" class="hover:text-foreground">Katalog kost</a>
                 <a href="#fitur" class="hover:text-foreground">Fitur</a>
                 <a href="#alur" class="hover:text-foreground">Alur kerja</a>
                 <a href="#keamanan" class="hover:text-foreground">Keamanan</a>

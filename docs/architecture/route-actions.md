@@ -10,7 +10,7 @@ Gunakan route name Laravel yang konsisten dengan nama handler/action pada tabel.
 
 ### Autentikasi dan scope
 
-- Route publik terbatas pada registrasi Pemilik Kost, login, penyelesaian challenge login, verifikasi email, pemulihan/reset kata sandi, serta halaman informasi yang memang diperlukan autentikasi.
+- Route publik meliputi katalog kost `/`, detail `/kost/{property}`, halaman pemilik `/homepage`, registrasi Pemilik Kost, login, penyelesaian challenge login, verifikasi email, pemulihan/reset kata sandi, serta halaman informasi yang memang diperlukan autentikasi.
 - Route `/owner/*` memerlukan JWT terautentikasi, email terverifikasi, role Pemilik Kost, dan akun aktif.
 - Route `/platform/*` memerlukan JWT terautentikasi, email terverifikasi, role Super Admin, dan akun aktif.
 - Tidak ada registrasi Super Admin publik. Pembuatan akun Super Admin mengikuti prosedur administrasi platform yang dibatasi.
@@ -36,6 +36,16 @@ Gunakan route name Laravel yang konsisten dengan nama handler/action pada tabel.
 - Aksi `POST`/`PUT` di bawah adalah endpoint command. Pisahkan perubahan bisnis penting: confirm/cancel booking, check-in, checkout, extend, archive, approve settlement, dan record refund.
 - Daftar dan detail memakai pagination/filter server-side bila sesuai; filter hanya mempersempit data dalam scope aktor.
 - Rujukan kualitas memakai ID acceptance atau nama bagian yang sama persis dengan heading [Strategi Kualitas](../quality/testing.md). `ACCESS-01/02`, `PRIVACY-01`, dan `PRICE-01/02/03` didefinisikan di sana; istilah area seperti “Ketersediaan dan booking”, “Masa sewa”, “Keuangan”, dan “Maintenance dan laporan” merujuk ke heading tersebut.
+
+## Route katalog publik
+
+Katalog publik bersifat baca-saja, tidak memerlukan login, dan tidak menerima data penyewa. Query hanya mengembalikan properti `active` milik pemilik `active` yang memiliki kamar tersedia hari ini. Detail memakai ID properti dan hanya mengirim field publik; properti yang tidak valid menghasilkan 404.
+
+| Method dan path        | Action / akses               | Input dan validasi utama                                                                        | Hasil                                                                                                       | Verifikasi          |
+| ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------- |
+| `GET /`                | `CatalogPage`; public        | `q` maksimal 100 karakter; `min_price`/`max_price` integer ≥ 0; `max_price` ≥ `min_price`; page | Halaman katalog dengan properti aktif yang memiliki kamar tersedia hari ini, filter, dan pagination         | CATALOG-01/02/03/04 |
+| `GET /kost/{property}` | `PropertyDetailPage`; public | ID properti aktif milik pemilik aktif; tanpa input mutasi                                       | Detail properti dan kamar tersedia hari ini, harga efektif, fasilitas, dan CTA WhatsApp bila nomor tersedia | CATALOG-05/06       |
+| `GET /homepage`        | `OwnerMarketingPage`; public | —                                                                                               | Halaman informasi pemilik kost dan tautan daftar/masuk                                                      | ACCESS-02           |
 
 ## Route autentikasi
 

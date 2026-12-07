@@ -2,7 +2,7 @@
 
 ## Produk
 
-Kost Management System adalah aplikasi web SaaS untuk membantu pemilik usaha kost mengelola beberapa properti dan seluruh aktivitas sewa dalam satu tempat. Aplikasi ditujukan agar nyaman digunakan melalui ponsel, tablet, maupun komputer.
+Kost Management System adalah aplikasi web SaaS untuk membantu pemilik usaha kost mengelola beberapa properti dan seluruh aktivitas sewa dalam satu tempat. Aplikasi juga menyediakan katalog publik bagi calon penyewa untuk melihat kost yang memiliki kamar tersedia hari ini dan menghubungi pemilik melalui WhatsApp. Aplikasi ditujukan agar nyaman digunakan melalui ponsel, tablet, maupun komputer.
 
 ## Masalah yang ditangani
 
@@ -34,6 +34,7 @@ MVP hanya menyediakan login untuk Pemilik kost dan Super Admin. Detail hak akses
 - Satu pemilik dapat mengelola beberapa properti.
 - Data antarpemilik harus terisolasi.
 - Kesepakatan sewa dilakukan di luar aplikasi; dokumen operasional menyebut WhatsApp sebagai kanal komunikasi pemilik dan calon penyewa.
+- Calon penyewa dapat membuka katalog publik tanpa akun dan menghubungi pemilik melalui tautan WhatsApp yang disediakan pemilik.
 - Aplikasi berfokus pada pencatatan dan pengelolaan operasional oleh pemilik kost.
 
 Asumsi di atas berasal dari bahan produk yang ada. Perubahan terhadapnya harus dicatat sebagai keputusan, bukan disimpulkan dari implementasi.

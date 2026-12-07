@@ -27,6 +27,10 @@
     import { send } from '@/routes/verification';
 
     const user = $derived(page.props.auth.user);
+    const isOwner = $derived(user.role === 'owner');
+    const whatsappNumber = $derived(
+        (page.props.whatsappNumber ?? '') as string,
+    );
 </script>
 
 <AppHead title="Pengaturan profil" />
@@ -74,6 +78,24 @@
                         placeholder="nama@email.com"
                     />
                 </Field>
+
+                {#if isOwner}
+                    <Field
+                        label="Nomor WhatsApp"
+                        htmlFor="whatsapp_number"
+                        hint="Nomor ini tampil di halaman publik agar calon penyewa dapat menghubungi Anda. Gunakan format 08xx atau 62xx."
+                        error={errors.whatsapp_number}
+                    >
+                        <Input
+                            id="whatsapp_number"
+                            type="tel"
+                            name="whatsapp_number"
+                            value={whatsappNumber}
+                            autocomplete="tel"
+                            placeholder="081234567890"
+                        />
+                    </Field>
+                {/if}
 
                 {#if Boolean(page.props.mustVerifyEmail) && !user.email_verified_at}
                     <div

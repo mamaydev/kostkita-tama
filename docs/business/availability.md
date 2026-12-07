@@ -12,6 +12,18 @@ Ketersediaan adalah hasil pemeriksaan jadwal, bukan kolom status yang diubah man
 
 Kamar yang kosong pada hari ini belum tentu tersedia untuk rentang masa sewa di masa depan. UI harus menampilkan ketersediaan untuk tanggal yang ditanyakan.
 
+## Ketersediaan untuk katalog publik
+
+Katalog publik memakai definisi **tersedia hari ini** dalam zona waktu Asia/Jakarta. Sebuah kamar dianggap tersedia bila seluruh kondisi berikut terpenuhi:
+
+- status operasional `rentable` dan kamar tidak diarsipkan;
+- tidak ada tenancy `active` yang belum mencatat check-out pada hari ini;
+- tidak ada tenancy `scheduled` yang rentangnya overlap dengan hari ini;
+- tidak ada booking `confirmed` yang rentangnya overlap dengan hari ini dan `check_in_deadline_at` belum terlewati;
+- tidak ada maintenance `scheduled` dengan `blocks_room = true` yang rentangnya overlap dengan hari ini.
+
+Properti yang tampil di katalog adalah properti `active` milik pemilik `active` yang memiliki minimal satu kamar yang lolos definisi di atas. Properti tanpa kamar tersedia disembunyikan dari daftar, tetapi halaman detailnya tetap dapat dibuka untuk menampilkan empty state dan kontak pemilik. Katalog tidak menyediakan booking atau akun penyewa; tanggal masuk yang diinginkan tetap disepakati langsung dengan pemilik.
+
 ## Makna tanggal dan overlap
 
 Representasi internal yang tercatat adalah interval setengah terbuka: start termasuk, end tidak termasuk, ditulis sebagai [start_date, end_date). Dengan aturan ini, satu masa sewa dapat berakhir saat masa berikutnya mulai tanpa dianggap bentrok.

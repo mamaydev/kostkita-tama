@@ -24,6 +24,14 @@ Super Admin tidak boleh mengubah catatan sewa atau finansial tenant secara otoma
 
 Pemeriksaan selesai bila setiap resource tenant-owned mengembalikan penolakan/not-found yang aman saat diminta aktor tanpa hak dan tidak menghasilkan data silang pada halaman, API, maupun file.
 
+## Katalog publik
+
+- `/` dan `/kost/{property}` dapat diakses tanpa login dan hanya mengirim field publik: nama/alamat properti, jumlah kamar tersedia, tipe/kode kamar, harga bulanan, fasilitas, deskripsi, dan nomor WhatsApp pemilik bila diisi.
+- Jangan mengirim `tenant_id`, `owner_user_id`, email pemilik, data penyewa, booking, tenancy, maintenance, atau status internal ke props halaman publik.
+- Hanya properti `active` milik pemilik `active` yang tampil; properti tanpa kamar tersedia disembunyikan dari daftar. Properti yang tidak valid menghasilkan 404 pada detail.
+- Nomor WhatsApp bersifat opsional, disimpan pada tenant, dan diisi pemilik melalui pengaturan profil. Nomor hanya tampil setelah diisi dan dinormalisasi ke format `62` sebelum dipakai pada tautan `wa.me`.
+- Katalog tidak menyediakan akun, login, booking, atau penyimpanan data calon penyewa. Komunikasi lanjutan terjadi di luar aplikasi melalui WhatsApp.
+
 ## Autentikasi dan sesi
 
 Login web KostKita memakai JWT dan challenge email:

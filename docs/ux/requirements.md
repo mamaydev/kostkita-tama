@@ -33,6 +33,16 @@ Area Super Admin yang tercatat:
 
 MVP tidak menyediakan navigasi atau login staf. Jika staf ditambahkan pada rilis berikutnya, navigasi mengikuti matriks izin yang disetujui di [Keamanan dan Akses](../security/access-control.md).
 
+## Katalog publik
+
+- `/` menampilkan properti aktif milik pemilik aktif yang memiliki minimal satu kamar tersedia hari ini.
+- Card properti menampilkan nama, alamat, jumlah kamar tersedia, dan harga mulai. Rilis ini belum menampilkan foto; gunakan ilustrasi/placeholder.
+- Pengunjung dapat mencari nama/alamat dan memfilter harga minimum/maksimum. Hasil memakai pagination dan mempertahankan filter pada URL.
+- Detail `/kost/{id}` menampilkan nama/alamat properti, kamar yang tersedia hari ini, tipe/kode kamar, harga bulanan, fasilitas, deskripsi, dan tombol WhatsApp bila pemilik mengisi nomor.
+- Menu hamburger berisi Cari kost, Masuk, Daftar, dan Untuk pemilik (`/homepage`). Halaman pemilik lama tetap tersedia di `/homepage`.
+- Empty state menjelaskan bahwa katalog hanya menampilkan kamar yang tersedia hari ini dan menawarkan reset filter.
+- Jangan menampilkan data internal seperti `tenant_id`, email pemilik, data penyewa, booking, atau status operasional mentah.
+
 ## Kartu kamar
 
 Pada tanggal pilihan, kartu kamar menjelaskan kondisi yang dihitung backend:

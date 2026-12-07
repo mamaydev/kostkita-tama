@@ -8,6 +8,7 @@ Pemilik menetapkan rilis pertama mencakup semua modul utama, termasuk laporan. D
 
 | Area                  | Kemampuan yang tercatat                                                                                                                                                           | Detail aturan                                                               |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Katalog publik        | Menampilkan properti aktif yang memiliki kamar tersedia hari ini, pencarian nama/alamat, filter harga, detail kamar, dan kontak WhatsApp pemilik; tanpa akun penyewa              | [UI](../ux/requirements.md), [ketersediaan](../business/availability.md)    |
 | Dasbor pemilik        | Ringkasan properti/kamar, okupansi, pengingat jatuh tempo, akhir masa sewa, aktivitas terbaru, dan metrik keuangan                                                                | [UI](../ux/requirements.md), [keuangan](../business/finance.md)             |
 | Properti dan kamar    | Kelola beberapa properti, detail properti, kamar, fasilitas, tipe kamar, harga, dan status operasional                                                                            | [Model data](../data/model.md), [ketersediaan](../business/availability.md) |
 | Harga                 | Harga per kamar atau tipe dengan periode bulanan; perubahan tidak menulis ulang kesepakatan lama                                                                                  | [Booking dan masa sewa](../business/booking-tenancy.md)                     |
@@ -21,13 +22,14 @@ Pemilik menetapkan rilis pertama mencakup semua modul utama, termasuk laporan. D
 
 ## User flow yang menjadi baseline
 
-1. **Onboarding pemilik:** daftar akun, isi profil properti, masukkan kamar dan harga, lalu mulai dari dasbor.
-2. **Booking:** pemilik dan calon penyewa menyepakati ketentuan di luar aplikasi; pemilik memeriksa ketersediaan lalu mencatat booking.
-3. **Check-in:** pemilik membuat masa sewa dari booking atau mencatat check-in langsung.
-4. **Pembayaran:** pemilik mencatat penerimaan; saldo tagihan berubah mengikuti nominal pembayaran yang dialokasikan.
-5. **Perpanjangan:** masa sewa diperpanjang setelah konflik booking masa depan diperiksa.
-6. **Check-out:** pemilik menutup masa sewa tanpa menghapus histori; kamar tersedia sesuai jadwal dan status operasional.
-7. **Perawatan dan laporan:** biaya yang dibayar masuk ke laporan kas satu kali; pemilik memfilter dan mengekspor laporan.
+1. **Katalog publik:** calon penyewa membuka `/`, mencari kost, melihat detail kamar yang tersedia hari ini, lalu menghubungi pemilik melalui WhatsApp.
+2. **Onboarding pemilik:** daftar akun, isi profil properti, masukkan kamar dan harga, lalu mulai dari dasbor.
+3. **Booking:** pemilik dan calon penyewa menyepakati ketentuan di luar aplikasi; pemilik memeriksa ketersediaan lalu mencatat booking.
+4. **Check-in:** pemilik membuat masa sewa dari booking atau mencatat check-in langsung.
+5. **Pembayaran:** pemilik mencatat penerimaan; saldo tagihan berubah mengikuti nominal pembayaran yang dialokasikan.
+6. **Perpanjangan:** masa sewa diperpanjang setelah konflik booking masa depan diperiksa.
+7. **Check-out:** pemilik menutup masa sewa tanpa menghapus histori; kamar tersedia sesuai jadwal dan status operasional.
+8. **Perawatan dan laporan:** biaya yang dibayar masuk ke laporan kas satu kali; pemilik memfilter dan mengekspor laporan.
 
 Aturan rinci untuk tiap flow hanya didefinisikan di dokumen bisnis yang ditautkan pada tabel.
 

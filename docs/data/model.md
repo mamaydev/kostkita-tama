@@ -8,6 +8,7 @@ Skema di dokumen lama adalah sketsa dan saling berbeda. Dokumen ini menetapkan k
 
 - **Akun dan tenant pemilik:** MVP memiliki akun login Pemilik Kost dan Super Admin; tenant adalah batas kepemilikan data milik pemilik kost. ERD fisik perlu menentukan relasi akun pemilik ke tenant tanpa memberi pemilik akses lintas tenant.
 - **Properti:** milik satu pemilik; satu pemilik dapat memiliki beberapa properti.
+- **Katalog publik:** proyeksi baca properti dan kamar untuk calon penyewa tanpa akun. Hanya memuat field publik, menghitung ketersediaan untuk hari ini, dan memakai nomor WhatsApp tenant yang bersifat opsional; aturan rinci ada di [Ketersediaan Kamar](../business/availability.md) dan [Kebutuhan UI](../ux/requirements.md).
 - **Tipe kamar:** kategori yang dapat dipakai beberapa kamar dalam properti.
 - **Kamar:** berada pada satu properti, memiliki kode unik dalam properti itu, fasilitas, tipe, dan status operasional.
 - **Harga:** katalog harga kamar atau tipe kamar memakai tanggal efektif; prioritas tarif dan snapshot kesepakatan diatur di [Booking dan Masa Sewa](../business/booking-tenancy.md).
