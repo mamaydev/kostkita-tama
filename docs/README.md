@@ -52,12 +52,15 @@ Semua dokumen proyek selain `README.md`, `AGENTS.md`, dan `LOG.md` berada di baw
 | Langkah deployment dan go-live KostKita                 | deployment/DEPLOYMENT-GUIDE.md                                                                                                                                 |
 | Keputusan basis laporan MVP                             | decisions/ADR-002-financial-reporting-basis.md                                                                                                                 |
 | Perlakuan deposit jaminan dan settlement                | business/finance.md, decisions/ADR-003-security-deposit-settlement.md                                                                                          |
+| Foto properti, kamar, dan konversi WebP                 | decisions/ADR-005-property-photo-gallery.md                                                                                                                    |
 | Invariant domain data                                   | data/model.md                                                                                                                                                  |
 | Skema relasional, ownership, FK, indeks, dan constraint | data/relational-schema.md                                                                                                                                      |
 | Role, autentikasi, dan isolasi tenant                   | security/access-control.md                                                                                                                                     |
 | Navigasi dan perilaku antarmuka                         | ux/requirements.md                                                                                                                                             |
+| Inventaris fitur dan brief desain untuk agen desain     | ux/design-brief.md                                                                                                                                             |
 | Verifikasi kualitas                                     | quality/testing.md                                                                                                                                             |
 | Urutan dan kriteria selesai fase                        | plan/roadmap.md                                                                                                                                                |
+| Rencana dan sprint redesign UI/UX publik                | plan/ui-ux-redesign/implementation-plan.md                                                                                                                     |
 | Audit CI/CD dan deployment historis                     | audit/CICD-AUDIT.md, audit/PROXMOX-DEPLOYMENT-AUDIT.md (snapshot)                                                                                              |
 | Status verifikasi dan kesiapan operasional              | reports/INFRASTRUCTURE-VERIFICATION-REPORT.md, reports/PRODUCTION-IMPACT-ASSESSMENT.md, reports/PRODUCTION-READINESS-CHECKLIST.md                              |
 | Rencana remediasi dan rollback                          | plan/REMEDIATION-PLAN.md, plan/DEPLOYMENT-ROLLBACK-PLAN.md                                                                                                     |
@@ -80,6 +83,7 @@ Satu aturan hanya didefinisikan di dokumen pemilik topiknya. Dokumen lain boleh 
 - **Audit:** [CICD-AUDIT](audit/CICD-AUDIT.md) dan [PROXMOX-DEPLOYMENT-AUDIT](audit/PROXMOX-DEPLOYMENT-AUDIT.md). Keduanya snapshot 3 November 2026; jangan memperlakukan temuannya sebagai status remediasi saat ini.
 - **Laporan:** [INFRASTRUCTURE-VERIFICATION-REPORT](reports/INFRASTRUCTURE-VERIFICATION-REPORT.md), [PRODUCTION-IMPACT-ASSESSMENT](reports/PRODUCTION-IMPACT-ASSESSMENT.md), dan [PRODUCTION-READINESS-CHECKLIST](reports/PRODUCTION-READINESS-CHECKLIST.md). Semua bertanggal 4 November 2026; verifikasi ulang sebelum keputusan operasional.
 - **Rencana:** [DEPLOYMENT-ROLLBACK-PLAN](plan/DEPLOYMENT-ROLLBACK-PLAN.md) dan [REMEDIATION-PLAN](plan/REMEDIATION-PLAN.md). Keduanya rencana bertanggal, bukan bukti deployment.
+- **Redesign UI/UX publik:** [implementation plan](plan/ui-ux-redesign/implementation-plan.md), [tujuh sprint](plan/ui-ux-redesign/sprints/), dan [laporan akhir](reports/ui-ux-redesign-final-report.md). S01–S07 selesai dan terverifikasi secara lokal; perubahan belum di-commit. Dokumen ini tidak mengubah aturan bisnis atau jadwal deployment.
 
 ## Arsip
 

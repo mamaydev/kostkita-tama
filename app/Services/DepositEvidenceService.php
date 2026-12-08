@@ -20,7 +20,10 @@ class DepositEvidenceService
 {
     private const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly WebpImageService $images,
+    ) {}
 
     /** @param list<UploadedFile> $files */
     public function attachToLine(Tenant $tenant, User $actor, int $lineId, array $files): void
@@ -79,7 +82,9 @@ class DepositEvidenceService
         try {
             DB::transaction(function () use ($tenant, $actor, $files, $parent, $scope, &$storedKeys): void {
                 foreach ($files as $file) {
-                    if (! $file instanceof UploadedFile || ! in_array($file->getMimeType(), self::ALLOWED_MIME_TYPES, true) || $file->getSize() > 10 * 1024 * 1024) {
+                    $mime = $file instanceof UploadedFile ? $file->getMimeType() : null;
+                    $size = $file instanceof UploadedFile ? $file->getSize() : false;
+                    if (! $file instanceof UploadedFile || $mime === null || ! in_array($mime, self::ALLOWED_MIME_TYPES, true) || $size === false || $size > 10 * 1024 * 1024) {
                         throw ValidationException::withMessages(['evidence' => 'Bukti harus berupa PDF atau gambar JPG, PNG, WEBP maksimal 10 MB.']);
                     }
                     $sha = hash_file('sha256', $file->getRealPath());
@@ -97,17 +102,26 @@ class DepositEvidenceService
                         continue;
                     }
                     $filename = basename((string) $file->getClientOriginalName());
-                    $storageKey = $file->storeAs("deposit-evidence/{$tenant->id}/{$scope}", Str::uuid().'.'.$file->guessExtension(), 'local');
-                    if ($storageKey === false) {
-                        throw ValidationException::withMessages(['evidence' => 'Berkas bukti tidak dapat disimpan.']);
+                    if (in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                        $converted = $this->images->store($file, "deposit-evidence/{$tenant->id}/{$scope}", 'local', 'evidence');
+                        $storageKey = $converted['path'];
+                        $mimeType = $converted['mime_type'];
+                        $downloadName = pathinfo($filename, PATHINFO_FILENAME).'.webp';
+                    } else {
+                        $storageKey = $file->storeAs("deposit-evidence/{$tenant->id}/{$scope}", Str::uuid().'.'.$file->guessExtension(), 'local');
+                        if ($storageKey === false) {
+                            throw ValidationException::withMessages(['evidence' => 'Berkas bukti tidak dapat disimpan.']);
+                        }
+                        $mimeType = $mime;
+                        $downloadName = $filename;
                     }
                     $storedKeys[] = $storageKey;
                     $record = DepositEvidence::query()->create([
                         'tenant_id' => $tenant->id,
                         ...$parent,
                         'storage_key' => $storageKey,
-                        'original_filename' => mb_substr($filename, 0, 255),
-                        'mime_type' => $file->getMimeType(),
+                        'original_filename' => mb_substr($downloadName, 0, 255),
+                        'mime_type' => $mimeType,
                         'sha256' => $sha,
                         'uploaded_by' => $actor->id,
                         'created_at' => now('UTC'),
@@ -116,7 +130,7 @@ class DepositEvidenceService
                         'settlement_line_id' => $parent['settlement_line_id'],
                         'claim_resolution_id' => $parent['claim_resolution_id'],
                         'cash_transaction_id' => $parent['cash_transaction_id'] ?? null,
-                        'mime_type' => $file->getMimeType(),
+                        'mime_type' => $mimeType,
                         'sha256' => $sha,
                     ]);
                 }

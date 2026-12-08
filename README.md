@@ -1,6 +1,6 @@
 # KostKita
 
-KostKita is a Laravel and Inertia application for kost owners. Phase 1 establishes owner and Super Admin accounts, tenant isolation, audit records, and property management. Tenant and staff application access is not part of the product.
+KostKita is a Laravel and Inertia application for kost owners. Phase 1 establishes owner and Super Admin accounts, tenant isolation, audit records, and property management. Tenant and staff application access is not part of the product. The public catalog at `/` lets prospective renters browse available rooms, including property and room photo galleries; the owner marketing page is at `/homepage`.
 
 ## Documentation
 

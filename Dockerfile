@@ -36,6 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         posix \
         opcache \
         gd \
+        exif \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Copy Node & Composer
@@ -88,6 +89,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         posix \
         opcache \
         gd \
+        exif \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Copy composer for platform check & artisan commands

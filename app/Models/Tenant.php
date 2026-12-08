@@ -12,13 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $owner_user_id
  * @property string $display_name
+ * @property string|null $whatsapp_number
  */
 class Tenant extends Model
 {
     /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
-    protected $fillable = ['owner_user_id', 'display_name'];
+    protected $fillable = ['owner_user_id', 'display_name', 'whatsapp_number'];
 
     /** @return BelongsTo<User, $this> */
     public function ownerUser(): BelongsTo

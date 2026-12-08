@@ -7,7 +7,6 @@
     import ShieldCheck from '@lucide/svelte/icons/shield-check';
     import Wallet from '@lucide/svelte/icons/wallet';
     import AppHead from '@/components/AppHead.svelte';
-    import AppLogoIcon from '@/components/AppLogoIcon.svelte';
     import { dashboard, login, register } from '@/routes';
 
     const auth = $derived(page.props.auth);
@@ -15,59 +14,7 @@
 
 <AppHead title="Kelola kost lebih rapi" />
 
-<main class="min-h-screen bg-background">
-    <header
-        class="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md"
-    >
-        <div
-            class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
-        >
-            <a href="/" class="flex items-center gap-2.5">
-                <span
-                    class="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"
-                >
-                    <AppLogoIcon class="size-5 fill-current" />
-                </span>
-                <span class="text-base font-extrabold tracking-tight"
-                    >KostKita</span
-                >
-            </a>
-
-            <nav
-                class="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex"
-                aria-label="Navigasi utama"
-            >
-                <a href="#fitur" class="hover:text-foreground">Fitur</a>
-                <a href="#alur" class="hover:text-foreground">Alur kerja</a>
-                <a href="#keamanan" class="hover:text-foreground">Keamanan</a>
-            </nav>
-
-            <div class="flex items-center gap-2">
-                {#if auth.user}
-                    <Link
-                        href={dashboard()}
-                        class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
-                    >
-                        Buka dasbor
-                        <ArrowRight class="size-4" />
-                    </Link>
-                {:else}
-                    <Link
-                        href={login()}
-                        class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
-                        >Masuk</Link
-                    >
-                    <Link
-                        href={register()}
-                        class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
-                    >
-                        Daftar
-                        <ArrowRight class="size-4" />
-                    </Link>
-                {/if}
-            </div>
-        </div>
-    </header>
+<div class="min-h-screen bg-background">
 
     <section class="relative overflow-hidden">
         <div
@@ -452,19 +399,4 @@
         </div>
     </section>
 
-    <footer class="border-t border-border/60">
-        <div
-            class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6"
-        >
-            <div class="flex items-center gap-2">
-                <span
-                    class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-                >
-                    <AppLogoIcon class="size-4 fill-current" />
-                </span>
-                <span class="font-semibold text-foreground">KostKita</span>
-            </div>
-            <p>Akses khusus pemilik kost dan Super Admin.</p>
-        </div>
-    </footer>
-</main>
+</div>

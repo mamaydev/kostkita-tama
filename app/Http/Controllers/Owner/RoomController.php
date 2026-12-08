@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\MaintenanceJob;
+use App\Models\Photo;
 use App\Models\Property;
 use App\Models\Room;
 use App\Models\RoomFacility;
@@ -110,6 +111,7 @@ class RoomController extends Controller
         $room = $this->findRoom($room, $tenantContext);
         $this->authorize('view', $room);
         $room->load(['facilities:id,room_id,label', 'roomType:id,name,status']);
+        $photos = $room->photos()->ordered()->get();
         $effectiveOn = now('Asia/Jakarta')->toDateString();
 
         return Inertia::render('Owner/Rooms/Show', [
@@ -121,6 +123,16 @@ class RoomController extends Controller
                 'price' => $priceService->resolveForRoom($room, $effectiveOn),
                 'price_effective_on' => $effectiveOn,
             ],
+            'photos' => $photos->map(fn (Photo $photo): array => [
+                'id' => $photo->id,
+                'url' => route('media.photos.show', $photo),
+                'is_cover' => $photo->is_cover,
+                'original_filename' => $photo->original_filename,
+                'size_bytes' => $photo->size_bytes,
+                'width' => $photo->width,
+                'height' => $photo->height,
+            ])->values(),
+            'photoLimit' => 3,
         ]);
     }
 

@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/svelte';
 import AppLayout from '@/layouts/AppLayout.svelte';
 import AuthLayout from '@/layouts/AuthLayout.svelte';
+import PublicLayout from '@/layouts/PublicLayout.svelte';
 import SettingsLayout from '@/layouts/settings/Layout.svelte';
 import { initializeFlashToast } from '@/lib/flash-toast';
 import { initializeTheme } from '@/lib/theme.svelte';
@@ -12,7 +13,9 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'Welcome':
-                return null;
+                return PublicLayout;
+            case name.startsWith('Public/'):
+                return PublicLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
@@ -22,7 +25,7 @@ void createInertiaApp({
         }
     },
     progress: {
-        color: '#0E7C59',
+        color: '#FF671A',
     },
 });
 

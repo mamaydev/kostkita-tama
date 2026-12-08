@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginChallengeController;
+use App\Http\Controllers\Catalog\PropertyController as CatalogPropertyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Media\PhotoController as MediaPhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health/revision', function () {
@@ -12,7 +14,17 @@ Route::get('/health/revision', function () {
     return response($revision, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store, private']);
 });
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', [CatalogPropertyController::class, 'index'])->name('home');
+
+Route::get('/kost/{property}', [CatalogPropertyController::class, 'show'])
+    ->whereNumber('property')
+    ->name('catalog.show');
+
+Route::get('/media/photos/{photo}', [MediaPhotoController::class, 'show'])
+    ->whereNumber('photo')
+    ->name('media.photos.show');
+
+Route::inertia('/homepage', 'Welcome')->name('homepage');
 
 Route::get('login/check-email', [LoginChallengeController::class, 'notice'])
     ->name('login.challenge.notice');
