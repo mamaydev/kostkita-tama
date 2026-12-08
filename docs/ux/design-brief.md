@@ -19,17 +19,17 @@ Tujuan dokumen:
 
 KostKita adalah aplikasi web SaaS untuk pemilik kost mengelola beberapa properti, kamar, booking, masa sewa, pembayaran, deposit, maintenance, biaya operasional, dan laporan. Aplikasi juga punya katalog publik untuk calon penyewa melihat kost yang memiliki kamar tersedia hari ini lalu menghubungi pemilik melalui WhatsApp.
 
-| Aspek | Ketentuan |
-| --- | --- |
-| Pengguna utama | Pemilik kost dan Super Admin platform |
-| Pengguna publik | Calon penyewa tanpa akun |
-| Bahasa | Indonesia |
-| Mata uang | Rupiah (IDR) |
-| Zona waktu | Asia/Jakarta |
-| Perangkat | Ponsel, tablet, dan desktop |
-| Kanal komunikasi | WhatsApp pemilik, bukan chat internal |
-| Akun penyewa | Tidak ada pada MVP |
-| Akun staf/pengelola | Tidak ada pada MVP |
+| Aspek               | Ketentuan                             |
+| ------------------- | ------------------------------------- |
+| Pengguna utama      | Pemilik kost dan Super Admin platform |
+| Pengguna publik     | Calon penyewa tanpa akun              |
+| Bahasa              | Indonesia                             |
+| Mata uang           | Rupiah (IDR)                          |
+| Zona waktu          | Asia/Jakarta                          |
+| Perangkat           | Ponsel, tablet, dan desktop           |
+| Kanal komunikasi    | WhatsApp pemilik, bukan chat internal |
+| Akun penyewa        | Tidak ada pada MVP                    |
+| Akun staf/pengelola | Tidak ada pada MVP                    |
 
 Alur nilai utama:
 
@@ -43,11 +43,11 @@ Rujukan: [Ringkasan Produk](../product/overview.md), [Cakupan Fitur](../product/
 
 ## 2. Peran dan batas akses
 
-| Peran | Bisa melihat | Bisa melakukan | Tidak boleh |
-| --- | --- | --- | --- |
-| Pengunjung publik | Katalog, detail kost, foto publik, halaman pemilik | Mencari, memfilter, membuka detail, menghubungi WhatsApp | Melihat data penyewa, booking, keuangan, atau data internal |
-| Pemilik kost | Data tenant miliknya sendiri | Mengelola properti, kamar, harga, foto, penyewa, booking, masa sewa, pembayaran, deposit, biaya, maintenance, laporan, profil | Membaca atau mengubah data pemilik lain; mengubah role/status akun sendiri |
-| Super Admin | Statistik platform, daftar pemilik, properti agregat, audit platform | Mengaktifkan atau menangguhkan akun pemilik dengan alasan dan konfirmasi | Mengedit data operasional atau finansial tenant secara bebas |
+| Peran             | Bisa melihat                                                         | Bisa melakukan                                                                                                                | Tidak boleh                                                                |
+| ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Pengunjung publik | Katalog, detail kost, foto publik, halaman pemilik                   | Mencari, memfilter, membuka detail, menghubungi WhatsApp                                                                      | Melihat data penyewa, booking, keuangan, atau data internal                |
+| Pemilik kost      | Data tenant miliknya sendiri                                         | Mengelola properti, kamar, harga, foto, penyewa, booking, masa sewa, pembayaran, deposit, biaya, maintenance, laporan, profil | Membaca atau mengubah data pemilik lain; mengubah role/status akun sendiri |
+| Super Admin       | Statistik platform, daftar pemilik, properti agregat, audit platform | Mengaktifkan atau menangguhkan akun pemilik dengan alasan dan konfirmasi                                                      | Mengedit data operasional atau finansial tenant secara bebas               |
 
 Catatan desain:
 
@@ -121,14 +121,14 @@ Rujukan: [Kebutuhan Antarmuka](requirements.md), [Strategi Kualitas](../quality/
 
 ### Palet publik saat ini
 
-| Peran | Warna | Hex | Penggunaan |
-| --- | --- | --- | --- |
-| Primary blue | Biru | `#5DBBF0` | Hero, navigasi aktif, elemen visual utama |
-| Soft cream | Krem | `#FFEFD2` | Background section, card pendukung, footer |
-| Accent orange | Oranye | `#FF671A` | CTA utama, badge, indikator, aksen |
-| Dark navy | Navy | `#0D2B45` | Heading dan teks utama |
-| Muted blue gray | Blue gray | `#4F6D82` | Deskripsi dan teks sekunder |
-| White | Putih | `#FFFFFF` | Teks pada latar navy/gelap, permukaan netral |
+| Peran           | Warna     | Hex       | Penggunaan                                   |
+| --------------- | --------- | --------- | -------------------------------------------- |
+| Primary blue    | Biru      | `#5DBBF0` | Hero, navigasi aktif, elemen visual utama    |
+| Soft cream      | Krem      | `#FFEFD2` | Background section, card pendukung, footer   |
+| Accent orange   | Oranye    | `#FF671A` | CTA utama, badge, indikator, aksen           |
+| Dark navy       | Navy      | `#0D2B45` | Heading dan teks utama                       |
+| Muted blue gray | Blue gray | `#4F6D82` | Deskripsi dan teks sekunder                  |
+| White           | Putih     | `#FFFFFF` | Teks pada latar navy/gelap, permukaan netral |
 
 Proporsi yang diminta: sekitar 60% biru, 30% krem, 10% oranye. Krem dan putih dipakai untuk memberi napas; oranye hanya untuk hal yang perlu perhatian.
 
@@ -177,29 +177,29 @@ Keputusan yang perlu diambil: apakah desain baru akan menyatukan seluruh aplikas
 
 ## 5. Peta informasi
 
-| Area | Route utama | Pengguna | Inti |
-| --- | --- | --- | --- |
-| Katalog publik | `/` | Publik | Cari kost yang tersedia hari ini |
-| Detail kost | `/kost/{id}` | Publik | Galeri, kamar, harga, WhatsApp |
-| Landing pemilik | `/homepage` | Publik | Menjelaskan manfaat aplikasi untuk pemilik |
-| Autentikasi | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/login/challenge/{token}`, `/two-factor-challenge`, `/confirm-password` | Guest/auth | Masuk, daftar, verifikasi, pemulihan |
-| Dasbor owner | `/owner` | Owner | Ringkasan operasional dan keuangan |
-| Ketersediaan | `/owner/availability` | Owner | Cek kamar per tanggal |
-| Properti | `/owner/properties` | Owner | Kelola properti, foto, kamar, tipe |
-| Kamar | `/owner/properties/{id}/rooms`, `/owner/rooms/{id}` | Owner | Kelola kamar, fasilitas, foto, harga |
-| Tipe kamar | `/owner/properties/{id}/room-types` | Owner | Kelompokkan kamar dan harga |
-| Harga | `/owner/rooms/{id}/prices`, `/owner/room-types/{id}/prices` | Owner | Riwayat dan periode tarif |
-| Penyewa | `/owner/residents` | Owner | Identitas penyewa dan riwayat |
-| Booking | `/owner/bookings` | Owner | Calon penyewa dan periode |
-| Masa sewa | `/owner/tenancies`, `/owner/direct-check-ins/create` | Owner | Hunian aktif, check-in, perpanjangan, check-out |
-| Maintenance | `/owner/maintenance` | Owner | Kerusakan, jadwal, vendor, status |
-| Tagihan | `/owner/invoices` | Owner | Kewajiban sewa dan saldo |
-| Penerimaan | `/owner/payments` | Owner | Kas masuk dan alokasi |
-| Deposit | `/owner/deposits` | Owner | Jaminan, movement, settlement |
-| Biaya | `/owner/expenses` | Owner | Beban operasional dan pembayaran |
-| Laporan | `/owner/reports` | Owner | Arus kas, tagihan, sewa, booking, maintenance |
-| Platform | `/platform` | Super Admin | Kesehatan jaringan dan pemilik |
-| Pengaturan | `/settings/profile`, `/settings/security`, `/settings/appearance` | Owner/Super Admin | Profil, keamanan, tema |
+| Area            | Route utama                                                                                                                                             | Pengguna          | Inti                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------------------------------------- |
+| Katalog publik  | `/`                                                                                                                                                     | Publik            | Cari kost yang tersedia hari ini                |
+| Detail kost     | `/kost/{id}`                                                                                                                                            | Publik            | Galeri, kamar, harga, WhatsApp                  |
+| Landing pemilik | `/homepage`                                                                                                                                             | Publik            | Menjelaskan manfaat aplikasi untuk pemilik      |
+| Autentikasi     | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/login/challenge/{token}`, `/two-factor-challenge`, `/confirm-password` | Guest/auth        | Masuk, daftar, verifikasi, pemulihan            |
+| Dasbor owner    | `/owner`                                                                                                                                                | Owner             | Ringkasan operasional dan keuangan              |
+| Ketersediaan    | `/owner/availability`                                                                                                                                   | Owner             | Cek kamar per tanggal                           |
+| Properti        | `/owner/properties`                                                                                                                                     | Owner             | Kelola properti, foto, kamar, tipe              |
+| Kamar           | `/owner/properties/{id}/rooms`, `/owner/rooms/{id}`                                                                                                     | Owner             | Kelola kamar, fasilitas, foto, harga            |
+| Tipe kamar      | `/owner/properties/{id}/room-types`                                                                                                                     | Owner             | Kelompokkan kamar dan harga                     |
+| Harga           | `/owner/rooms/{id}/prices`, `/owner/room-types/{id}/prices`                                                                                             | Owner             | Riwayat dan periode tarif                       |
+| Penyewa         | `/owner/residents`                                                                                                                                      | Owner             | Identitas penyewa dan riwayat                   |
+| Booking         | `/owner/bookings`                                                                                                                                       | Owner             | Calon penyewa dan periode                       |
+| Masa sewa       | `/owner/tenancies`, `/owner/direct-check-ins/create`                                                                                                    | Owner             | Hunian aktif, check-in, perpanjangan, check-out |
+| Maintenance     | `/owner/maintenance`                                                                                                                                    | Owner             | Kerusakan, jadwal, vendor, status               |
+| Tagihan         | `/owner/invoices`                                                                                                                                       | Owner             | Kewajiban sewa dan saldo                        |
+| Penerimaan      | `/owner/payments`                                                                                                                                       | Owner             | Kas masuk dan alokasi                           |
+| Deposit         | `/owner/deposits`                                                                                                                                       | Owner             | Jaminan, movement, settlement                   |
+| Biaya           | `/owner/expenses`                                                                                                                                       | Owner             | Beban operasional dan pembayaran                |
+| Laporan         | `/owner/reports`                                                                                                                                        | Owner             | Arus kas, tagihan, sewa, booking, maintenance   |
+| Platform        | `/platform`                                                                                                                                             | Super Admin       | Kesehatan jaringan dan pemilik                  |
+| Pengaturan      | `/settings/profile`, `/settings/security`, `/settings/appearance`                                                                                       | Owner/Super Admin | Profil, keamanan, tema                          |
 
 ## 6. Inventaris layar
 
@@ -306,20 +306,20 @@ Status desain:
 
 ### 6.2 Autentikasi dan akun
 
-| Layar | Tujuan | Blok dan field utama | State penting |
-| --- | --- | --- | --- |
-| Login | Masuk dengan email dan kata sandi | Email, kata sandi, ingat saya, lupa kata sandi, tautan daftar | Error kredensial, status challenge terkirim, loading |
-| Daftar | Membuat akun pemilik | Nama, email, kata sandi, ulangi kata sandi, tautan masuk | Error validasi, password rules, loading |
-| Cek email | Memberi tahu bahwa tautan masuk sudah dikirim | Email tujuan, instruksi, kirim ulang, cooldown 60 detik, ganti email | Sukses, gagal kirim, cooldown |
-| Konfirmasi masuk | Menyelesaikan login lewat tautan email | Konteks perangkat/browser, tombol konfirmasi | Token valid, kedaluwarsa, sudah dipakai, error |
-| Verifikasi email | Meminta verifikasi alamat email | Status verifikasi, kirim ulang | Terverifikasi, menunggu, gagal |
-| Lupa kata sandi | Meminta tautan reset | Email | Email terkirim, email tidak ditemukan (tetap netral), loading |
-| Reset kata sandi | Mengatur kata sandi baru | Email/token, kata sandi baru, konfirmasi | Token invalid/expired, validasi password |
-| Autentikasi dua faktor | Meminta kode 2FA | Kode OTP atau kode pemulihan | Salah, kedaluwarsa, mode recovery |
-| Konfirmasi kata sandi | Membuka pengaturan keamanan | Kata sandi saat ini | Salah, loading |
-| Profil | Mengubah nama dan email | Nama, email, status verifikasi | Sukses, validasi, email berubah butuh verifikasi |
-| Keamanan | Mengubah kata sandi dan 2FA | Kata sandi saat ini/baru, setup 2FA, recovery codes | Sukses, error, modal setup |
-| Tampilan | Memilih tema | Terang, gelap, ikuti perangkat | Preferensi tersimpan |
+| Layar                  | Tujuan                                        | Blok dan field utama                                                 | State penting                                                 |
+| ---------------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Login                  | Masuk dengan email dan kata sandi             | Email, kata sandi, ingat saya, lupa kata sandi, tautan daftar        | Error kredensial, status challenge terkirim, loading          |
+| Daftar                 | Membuat akun pemilik                          | Nama, email, kata sandi, ulangi kata sandi, tautan masuk             | Error validasi, password rules, loading                       |
+| Cek email              | Memberi tahu bahwa tautan masuk sudah dikirim | Email tujuan, instruksi, kirim ulang, cooldown 60 detik, ganti email | Sukses, gagal kirim, cooldown                                 |
+| Konfirmasi masuk       | Menyelesaikan login lewat tautan email        | Konteks perangkat/browser, tombol konfirmasi                         | Token valid, kedaluwarsa, sudah dipakai, error                |
+| Verifikasi email       | Meminta verifikasi alamat email               | Status verifikasi, kirim ulang                                       | Terverifikasi, menunggu, gagal                                |
+| Lupa kata sandi        | Meminta tautan reset                          | Email                                                                | Email terkirim, email tidak ditemukan (tetap netral), loading |
+| Reset kata sandi       | Mengatur kata sandi baru                      | Email/token, kata sandi baru, konfirmasi                             | Token invalid/expired, validasi password                      |
+| Autentikasi dua faktor | Meminta kode 2FA                              | Kode OTP atau kode pemulihan                                         | Salah, kedaluwarsa, mode recovery                             |
+| Konfirmasi kata sandi  | Membuka pengaturan keamanan                   | Kata sandi saat ini                                                  | Salah, loading                                                |
+| Profil                 | Mengubah nama dan email                       | Nama, email, status verifikasi                                       | Sukses, validasi, email berubah butuh verifikasi              |
+| Keamanan               | Mengubah kata sandi dan 2FA                   | Kata sandi saat ini/baru, setup 2FA, recovery codes                  | Sukses, error, modal setup                                    |
+| Tampilan               | Memilih tema                                  | Terang, gelap, ikuti perangkat                                       | Preferensi tersimpan                                          |
 
 Catatan desain:
 
@@ -589,23 +589,23 @@ State:
 
 ### 6.9 Pengaturan
 
-| Layar | Isi | Catatan desain |
-| --- | --- | --- |
-| Profil | Nama, email, status verifikasi | Perubahan email membutuhkan verifikasi |
-| Keamanan | Ubah kata sandi, 2FA, recovery codes | Konfirmasi kata sandi sebelum akses |
-| Tampilan | Terang, gelap, ikuti perangkat | Desain owner harus punya state gelap |
+| Layar    | Isi                                  | Catatan desain                         |
+| -------- | ------------------------------------ | -------------------------------------- |
+| Profil   | Nama, email, status verifikasi       | Perubahan email membutuhkan verifikasi |
+| Keamanan | Ubah kata sandi, 2FA, recovery codes | Konfirmasi kata sandi sebelum akses    |
+| Tampilan | Terang, gelap, ikuti perangkat       | Desain owner harus punya state gelap   |
 
 ## 7. Status, badge, dan format data
 
 Gunakan badge dengan label teks dan tone yang konsisten. Jangan mengandalkan warna saja.
 
-| Tone | Contoh status | Makna visual |
-| --- | --- | --- |
-| Success | active, paid, completed, checked_in, rentable, approved, settled | Kondisi sehat/selesai |
-| Info | confirmed, initiated | Berjalan/menunggu proses berikutnya |
-| Warning | scheduled, pending, partial, reported, pending_approval, unpaid | Perlu perhatian atau belum selesai |
-| Danger | overdue, cancelled, no_show, terminated, suspended, out_of_service | Risiko, gagal, atau tidak aktif |
-| Neutral | archived, draft | Tidak aktif/draf |
+| Tone    | Contoh status                                                      | Makna visual                        |
+| ------- | ------------------------------------------------------------------ | ----------------------------------- |
+| Success | active, paid, completed, checked_in, rentable, approved, settled   | Kondisi sehat/selesai               |
+| Info    | confirmed, initiated                                               | Berjalan/menunggu proses berikutnya |
+| Warning | scheduled, pending, partial, reported, pending_approval, unpaid    | Perlu perhatian atau belum selesai  |
+| Danger  | overdue, cancelled, no_show, terminated, suspended, out_of_service | Risiko, gagal, atau tidak aktif     |
+| Neutral | archived, draft                                                    | Tidak aktif/draf                    |
 
 Label status yang sudah ada di aplikasi mencakup:
 
@@ -727,40 +727,40 @@ Jika ingin menambahkan salah satunya, itu keputusan produk baru dan harus dicata
 ## 11. Keputusan desain yang perlu diambil
 
 1. **Apakah area owner/platform ikut memakai palet biru/krem/oranye?**
-   - Opsi A: seluruh aplikasi memakai brand publik.
-   - Opsi B: publik memakai brand; owner/platform tetap netral/emerald.
-   - Dampak: konsistensi brand vs biaya redesign dan kerumitan dark mode.
+    - Opsi A: seluruh aplikasi memakai brand publik.
+    - Opsi B: publik memakai brand; owner/platform tetap netral/emerald.
+    - Dampak: konsistensi brand vs biaya redesign dan kerumitan dark mode.
 
 2. **Apakah `/homepage` ikut di-redesign?**
-   - Halaman ini adalah landing pemilik, bukan katalog publik.
-   - Opsi: selaraskan dengan brand publik, atau pertahankan sebagai halaman produk terpisah.
+    - Halaman ini adalah landing pemilik, bukan katalog publik.
+    - Opsi: selaraskan dengan brand publik, atau pertahankan sebagai halaman produk terpisah.
 
 3. **Bagaimana tabel finansial di ponsel?**
-   - Card ringkas per baris.
-   - Tabel dengan kolom prioritas dan detail yang dapat diperluas.
-   - Scroll horizontal dengan kolom pertama sticky.
+    - Card ringkas per baris.
+    - Tabel dengan kolom prioritas dan detail yang dapat diperluas.
+    - Scroll horizontal dengan kolom pertama sticky.
 
 4. **Seberapa padat dasbor?**
-   - Ringkasan satu layar dengan angka utama dan pengingat.
-   - Dashboard analitis dengan grafik lebih besar dan lebih banyak metrik.
+    - Ringkasan satu layar dengan angka utama dan pengingat.
+    - Dashboard analitis dengan grafik lebih besar dan lebih banyak metrik.
 
 5. **Apakah katalog publik perlu menampilkan fasilitas di kartu?**
-   - Saat ini payload katalog belum mengirim fasilitas.
-   - Jika ingin ditampilkan, backend harus diperluas lebih dulu; jangan membuat chip fasilitas palsu.
+    - Saat ini payload katalog belum mengirim fasilitas.
+    - Jika ingin ditampilkan, backend harus diperluas lebih dulu; jangan membuat chip fasilitas palsu.
 
 6. **Apakah publik mendukung dark mode?**
-   - Saat ini publik dirancang terang dengan palet brand.
-   - Owner memiliki pengaturan terang/gelap/ikuti perangkat.
+    - Saat ini publik dirancang terang dengan palet brand.
+    - Owner memiliki pengaturan terang/gelap/ikuti perangkat.
 
 7. **Gaya copywriting**
-   - Formal dan operasional untuk owner.
-   - Lebih hangat dan aspirational untuk publik.
-   - Tentukan mana yang berlaku di auth dan error state.
+    - Formal dan operasional untuk owner.
+    - Lebih hangat dan aspirational untuk publik.
+    - Tentukan mana yang berlaku di auth dan error state.
 
 8. **Foto dan placeholder**
-   - Rasio foto properti dan kamar.
-   - Gaya placeholder saat belum ada foto.
-   - Apakah foto publik memakai crop seragam atau aspect ratio asli.
+    - Rasio foto properti dan kamar.
+    - Gaya placeholder saat belum ada foto.
+    - Apakah foto publik memakai crop seragam atau aspect ratio asli.
 
 ## 12. Deliverables untuk agen desain
 
