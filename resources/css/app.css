@@ -57,10 +57,16 @@
     --color-brand-cream: #ffefd2;
     --color-brand-cream-soft: #fff8ea;
     --color-brand-orange: #ff671a;
+    --color-brand-orange-hover: #ff7a3d;
     --color-brand-orange-soft: #fff1e8;
+    --color-brand-danger: #b91c1c;
     --color-brand-navy: #0d2b45;
     --color-brand-slate: #4f6d82;
     --color-brand-border: #ead9bd;
+    --color-brand-line: #cfe4f0;
+    --color-brand-input: #6f99b0;
+    --color-brand-sky: #eaf8ff;
+    --color-brand-focus: #2f86b8;
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -304,4 +310,19 @@
     --sidebar-accent-foreground: hsl(150 16% 96%);
     --sidebar-border: hsl(168 18% 16%);
     --sidebar-ring: hsl(156 60% 50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

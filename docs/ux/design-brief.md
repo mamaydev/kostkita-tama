@@ -111,9 +111,12 @@ Setiap layar daftar, detail, dan formulir membutuhkan:
 ### Responsif dan aksesibel
 
 - Navigasi dan tabel tetap dapat digunakan di ponsel tanpa menghilangkan informasi penting.
-- Target sentuh minimal nyaman, fokus keyboard terlihat, label form eksplisit.
+- Target sentuh kontrol publik minimal 44 × 44 px; fokus keyboard terlihat dan label form eksplisit.
+- Fokus keyboard publik memakai ring navy 2 px dengan offset putih; jangan menghapus outline tanpa pengganti.
 - Jangan mengandalkan warna saja untuk status; gunakan label teks.
 - Kontras teks harus cukup, terutama teks putih di atas biru atau oranye.
+- Teks pada tombol oranye memakai navy; putih tidak dipakai untuk teks kecil di atas oranye atau biru `#5DBBF0`.
+- Hormati `prefers-reduced-motion`: matikan transisi/transform hover yang tidak esensial saat pengguna memintanya.
 
 Rujukan: [Kebutuhan Antarmuka](requirements.md), [Strategi Kualitas](../quality/testing.md).
 
@@ -216,7 +219,7 @@ Blok utama:
 - Search card: kata kunci nama/alamat, harga minimum, harga maksimum, tombol Cari Kost, tombol Reset bila ada filter.
 - Bar budget: Semua Harga, < Rp 1 jt, Rp 1–2 jt, Rp 2–3 jt, > Rp 3 jt.
 - Hasil: jumlah kost, rentang yang ditampilkan, catatan ketersediaan hari ini.
-- Kartu properti: foto sampul atau placeholder, badge jumlah kamar tersedia, nama, alamat, harga mulai/rentang, panah detail.
+- Kartu properti: foto sampul atau placeholder, badge jumlah kamar tersedia, nama, alamat, harga mulai, panah detail.
 - Section Mengapa Memilih Kami: ketersediaan nyata, harga transparan, hubungi langsung.
 - CTA bawah: Mulai Cari Kost dan Untuk Pemilik Kost.
 - Footer: deskripsi, navigasi, tautan pemilik, catatan kontak WhatsApp.

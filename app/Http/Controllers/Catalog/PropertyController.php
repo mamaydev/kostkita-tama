@@ -18,7 +18,7 @@ use Inertia\Response;
 
 class PropertyController extends Controller
 {
-    private const PER_PAGE = 9;
+    private const PER_PAGE = 8;
 
     public function index(Request $request, RoomPriceService $priceService): Response
     {
@@ -127,6 +127,13 @@ class PropertyController extends Controller
                 'query' => $request->query(),
             ],
         );
+
+        $paginator->fragment('hasil');
+
+        // Pertahankan #hasil saat pagination/filter berubah; Symfony
+        // menormalkan urutan query sehingga Inertia tidak dapat
+        // membandingkan URL request dan respons secara langsung.
+        Inertia::preserveFragment();
 
         return Inertia::render('Public/Catalog', [
             'properties' => $paginator,

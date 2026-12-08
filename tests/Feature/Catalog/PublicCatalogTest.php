@@ -228,6 +228,37 @@ class PublicCatalogTest extends TestCase
                 ->missing('rooms.1'));
     }
 
+    public function test_catalog_paginates_eight_properties_and_returns_to_results_anchor(): void
+    {
+        for ($index = 1; $index <= 9; $index++) {
+            [, $room] = $this->createPropertyWithRoom([
+                'name' => sprintf('Kost %02d', $index),
+            ]);
+            $this->createPrice($room, 1_000_000 + $index);
+        }
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Public/Catalog')
+                ->where('properties.per_page', 8)
+                ->where('properties.current_page', 1)
+                ->where('properties.last_page', 2)
+                ->where('properties.total', 9)
+                ->has('properties.data', 8)
+                ->where('properties.next_page_url', url('/?page=2').'#hasil'));
+
+        $secondPage = $this->get('/?page=2')->assertOk();
+
+        $secondPage->assertInertia(fn (Assert $page) => $page
+            ->component('Public/Catalog')
+            ->has('properties.data', 1)
+            ->where('properties.current_page', 2)
+            ->where('properties.prev_page_url', url('/?page=1').'#hasil'));
+
+        $this->assertTrue($secondPage->viewData('page')['preserveFragment'] ?? false);
+    }
+
     public function test_owner_marketing_page_is_available_at_homepage(): void
     {
         $this->get('/homepage')
