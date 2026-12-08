@@ -2,6 +2,14 @@
 
 Catatan kronologis perubahan codebase. Entri terbaru di atas. Setiap entri memuat tanggal (Asia/Jakarta), jenis perubahan, ringkasan yang dapat diverifikasi, dan tautan ke dokumen atau PR terkait. Log ini tidak menggantikan dokumen pemilik aturan; untuk aturan produk gunakan [docs/README.md](docs/README.md).
 
+## 2026-12-08 — docs: brief desain dan inventaris fitur untuk agen desain
+
+- Menambahkan [Brief Desain](docs/ux/design-brief.md) yang memetakan peran, peta informasi, inventaris layar, status, pola lintas layar, alur prototipe, non-goals, dan deliverables untuk agen desain, beserta gambar referensi visual `docs/ux/KostKita.png`.
+- Brief menegaskan fitur yang tidak boleh dikarang (rating, tipe/gender kost, booking online, chat internal, peta, akun penyewa) dan membedakan palet publik dari tema owner/platform.
+- Menautkan brief dari [indeks dokumentasi](docs/README.md) dan [Kebutuhan Antarmuka](docs/ux/requirements.md) sebagai dokumen turunan, bukan sumber aturan bisnis.
+- Verifikasi: semua tautan Markdown relatif resolve; `git diff --check` bersih.
+- Tidak ada perubahan perilaku aplikasi.
+
 ## 2026-12-08 — style: identitas visual publik biru, krem, dan oranye
 
 - Mengganti tampilan katalog `/`, detail `/kost/{id}`, dan layout publik dengan palet biru `#5DBBF0` (dominan), krem `#FFEFD2` (section/card pendukung), dan oranye `#FF671A` (CTA/badge/aksen).

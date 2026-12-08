@@ -1,5 +1,7 @@
 # Kebutuhan Antarmuka
 
+Dokumen ini adalah sumber aturan antarmuka. Untuk inventaris layar, alur, dan deliverables yang ditujukan kepada agen desain, gunakan [Brief Desain](design-brief.md). Brief tersebut adalah turunan dan tidak menggantikan aturan di dokumen ini atau dokumen bisnis terkait.
+
 ## Prinsip
 
 Antarmuka harus jelas, responsif, berfokus pada data, dapat diakses dengan keyboard, dan memakai hierarki visual konsisten. Sediakan loading, empty, error, serta validation feedback untuk halaman yang memuat atau mengubah data.
