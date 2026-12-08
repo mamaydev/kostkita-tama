@@ -2,6 +2,17 @@
 
 Catatan kronologis perubahan codebase. Entri terbaru di atas. Setiap entri memuat tanggal (Asia/Jakarta), jenis perubahan, ringkasan yang dapat diverifikasi, dan tautan ke dokumen atau PR terkait. Log ini tidak menggantikan dokumen pemilik aturan; untuk aturan produk gunakan [docs/README.md](docs/README.md).
 
+## 2026-12-08 — style: identitas visual publik biru, krem, dan oranye
+
+- Mengganti tampilan katalog `/`, detail `/kost/{id}`, dan layout publik dengan palet biru `#5DBBF0` (dominan), krem `#FFEFD2` (section/card pendukung), dan oranye `#FF671A` (CTA/badge/aksen).
+- Header publik putih dengan aksen biru, tombol Login outline biru, dan tombol Daftar oranye; footer krem. Tema dasbor pemilik tidak berubah.
+- Hero katalog memakai foto sampul properti pertama pada halaman hasil dan placeholder bila belum ada foto; kartu menampilkan ketersediaan, alamat, serta harga mulai.
+- Shortcut budget hanya memakai filter `min_price`/`max_price` yang sudah didukung backend; tidak ada kategori tipe atau gender kost yang dikarang.
+- Detail properti memakai galeri properti, panel WhatsApp, dan kartu kamar dengan tautan tanya kamar; empty state dan fallback kontak tetap tersedia.
+- Memperbarui [Kebutuhan Antarmuka](docs/ux/requirements.md) dengan aturan palet dan perilaku katalog publik.
+- Verifikasi: `composer test` (187 test / 1505 assertion, Pint, PHPStan), `npm run check` (67 file format, 119 file lint), `npm run types:check` (0 error/0 warning), `npm run build`, serta uji manual filter `q`, `min_price`, `max_price`, tautan WhatsApp, dan layout 390 px/1440 px.
+- Migrasi produksi dan deployment tetap menunggu persetujuan eksplisit.
+
 ## 2026-12-08 — feat: foto properti/kamar dan konversi WebP
 
 - Menambahkan tabel `photos` dengan tepat satu parent properti/kamar, composite FK tenant, dan partial unique index satu sampul per parent.

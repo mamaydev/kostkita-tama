@@ -38,11 +38,19 @@ MVP tidak menyediakan navigasi atau login staf. Jika staf ditambahkan pada rilis
 - `/` menampilkan properti aktif milik pemilik aktif yang memiliki minimal satu kamar tersedia hari ini.
 - Card properti menampilkan foto sampul, nama, alamat, jumlah kamar tersedia, dan harga mulai. Bila belum ada foto, gunakan ilustrasi/placeholder.
 - Pengunjung dapat mencari nama/alamat dan memfilter harga minimum/maksimum. Hasil memakai pagination dan mempertahankan filter pada URL.
+- Shortcut budget pada katalog hanya memetakan parameter `min_price` dan `max_price` yang didukung backend. Jangan menampilkan kategori tipe atau gender kost yang tidak memiliki data.
 - Detail `/kost/{id}` menampilkan nama/alamat properti, galeri foto properti, kamar yang tersedia hari ini, foto kamar, tipe/kode kamar, harga bulanan, fasilitas, deskripsi, dan tombol WhatsApp bila pemilik mengisi nomor.
 - Foto publik dimuat dengan `loading="lazy"` kecuali foto utama, memakai rasio konsisten, dan memiliki alt text yang menyebut properti atau kamar.
-- Menu hamburger berisi Cari kost, Masuk, Daftar, dan Untuk pemilik (`/homepage`). Halaman pemilik lama tetap tersedia di `/homepage`.
+- Menu hamburger berisi Beranda, Cari Kost, Tentang Kami, Masuk, Daftar, dan Untuk pemilik (`/homepage`). Halaman pemilik lama tetap tersedia di `/homepage`.
 - Empty state menjelaskan bahwa katalog hanya menampilkan kamar yang tersedia hari ini dan menawarkan reset filter.
 - Jangan menampilkan data internal seperti `tenant_id`, email pemilik, data penyewa, booking, atau status operasional mentah.
+
+### Identitas visual publik
+
+- Area publik memakai palet biru `#5DBBF0` sebagai warna dominan (sekitar 60%), krem `#FFEFD2` untuk section dan card pendukung (sekitar 30%), serta oranye `#FF671A` sebagai aksen CTA, badge, dan indikator (sekitar 10%).
+- Heading dan teks utama memakai navy `#0D2B45`; deskripsi dan teks sekunder memakai blue-gray `#4F6D82`. Putih hanya dipakai pada latar navy atau biru gelap yang cukup kontras.
+- Header publik berwarna putih dengan aksen biru, tombol Login outline biru, dan tombol Daftar oranye; footer berwarna krem. Tema dasbor pemilik tidak berubah.
+- Hero katalog memakai foto sampul properti pertama pada halaman hasil; bila tidak ada foto, tampilkan placeholder tanpa mengarang foto atau kontak.
 
 ## Foto properti dan kamar
 

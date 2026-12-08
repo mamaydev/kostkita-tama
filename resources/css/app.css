@@ -51,6 +51,17 @@
     --color-info: var(--info);
     --color-info-foreground: var(--info-foreground);
 
+    --color-brand-blue: #5dbbf0;
+    --color-brand-blue-soft: #eaf8ff;
+    --color-brand-deep: #2f86b8;
+    --color-brand-cream: #ffefd2;
+    --color-brand-cream-soft: #fff8ea;
+    --color-brand-orange: #ff671a;
+    --color-brand-orange-soft: #fff1e8;
+    --color-brand-navy: #0d2b45;
+    --color-brand-slate: #4f6d82;
+    --color-brand-border: #ead9bd;
+
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
